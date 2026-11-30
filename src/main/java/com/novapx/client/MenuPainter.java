@@ -1,47 +1,228 @@
 package com.novapx.client;
 
-/** Dibujo del menú de Nova Client (igual en todas las versiones; solo cambia la pantalla que lo contiene). */
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.ToIntFunction;
+
+import static com.novapx.client.NovaUi.*;
+
+/**
+ * Panel de mods de Nova Client (igual en todas las versiones; solo cambia la pantalla que lo contiene):
+ * barra NOVA PX, pestañas de categoría, buscador y cuadrícula de tarjetas con su estado ACTIVADO / DESACTIVADO.
+ * Cada pantalla coloca sus botones (invisibles) donde dice layout() y llama a draw() para el aspecto.
+ */
 public final class MenuPainter {
-    public static final int PANEL_W = 340, PAD = 14, HEADER_H = 46, FOOTER_H = 40;
-    /** Alto de cada fila: 30, o menos (hasta 24) si la pantalla es baja, para que el menú quepa entero. */
-    public static int ROW_H = 30;
-    private static final int COL_PANEL = 0xEE12101C, COL_BORDER = 0xFF7C4DFF, COL_HEADER = 0xFF1B1730, COL_ROW = 0x1AFFFFFF, COL_ROW_ON = 0x337C4DFF;
+    /** Pestaña y búsqueda elegidas; se recuerdan al volver a abrir el menú (por ejemplo al cambiar de modo). */
+    public static String category = "all";
+    public static String query = "";
+
+    private static final String[] TAB_IDS = {"all", "on", "modes", "hud", "util", "visual"};
+    private static final String[] TAB_NAMES = {"Todos", "Activos", "Modos", "HUD", "Utilidad", "Visual"};
 
     private MenuPainter() {}
 
-    public static int panelHeight(ModuleManager modules) {
-        int n = Math.max(1, modules.all().size());
-        int sh = 0;
-        try { sh = net.minecraft.client.MinecraftClient.getInstance().getWindow().getScaledHeight(); } catch (Throwable ignored) {}
-        ROW_H = sh <= 0 ? 30 : Math.max(24, Math.min(30, (sh - 16 - HEADER_H - FOOTER_H - 6) / n));
-        return HEADER_H + n * ROW_H + FOOTER_H + 6;
+    /** Posiciones de todo el panel para el tamaño de pantalla actual. */
+    public static final class Layout {
+        public Rect panel, close, options, search, grid;
+        public final List<String> tabIds = new ArrayList<>();
+        public final List<String> tabNames = new ArrayList<>();
+        public final List<Rect> tabs = new ArrayList<>();
+        /** Una tarjeta por módulo (mismo orden que modules.all()); null si el filtro la oculta. */
+        public Rect[] cards;
+        public int cardW, cardH, shown;
     }
 
-    public static void panel(Gfx g, ModuleManager modules, int sw, int sh, int left, int top, int panelH) {
-        g.fill(0, 0, sw, sh, 0x66000000);
-        g.fill(left - 1, top - 1, left + PANEL_W + 1, top + panelH + 1, COL_BORDER);
-        g.fill(left, top, left + PANEL_W, top + panelH, COL_PANEL);
-        g.fill(left, top, left + PANEL_W, top + HEADER_H - 6, COL_HEADER);
-        g.fill(left, top + HEADER_H - 6, left + PANEL_W, top + HEADER_H - 5, COL_BORDER);
-        int y = top + HEADER_H;
-        for (Module m : modules.all()) {
-            g.fill(left + 8, y + 1, left + PANEL_W - 8, y + ROW_H - 1, m.isEnabled() ? COL_ROW_ON : COL_ROW);
-            y += ROW_H;
+    static String categoryOf(String id) {
+        switch (id) {
+            case "mode_pvp": case "mode_classic": return "modes";
+            case "fps": case "cps": case "coords": case "keystrokes": case "armor": return "hud";
+            case "zoom": return "util";
+            case "smooth_anim": return "visual";
+            default: return "other";
         }
     }
 
-    public static void texts(Gfx g, ModuleManager modules, String version, int sw, int left, int top, int panelH) {
-        g.text("\u00a7d\u00a7lNOVA \u00a7f\u00a7lCLIENT", left + PAD, top + 10, 0xFFFFFFFF);
-        g.text("\u00a77Activa o desactiva cada m\u00f3dulo" + (version.isEmpty() ? "" : "  \u00b7  v" + version), left + PAD, top + 24, 0xFFAAAAAA);
-        int y = top + HEADER_H;
-        for (Module m : modules.all()) {
-            g.text((m.isEnabled() ? "\u00a7f" : "\u00a77") + m.name, left + PAD, y + (ROW_H >= 27 ? 5 : 8), 0xFFFFFFFF);
-            String d = m.description;
-            int max = PANEL_W - PAD * 2 - 60;
-            if (g.width(d) > max) d = g.trim(d, max - 6) + "\u2026";
-            if (ROW_H >= 27) g.text("\u00a78" + d, left + PAD, y + 16, 0xFF888888);
-            y += ROW_H;
+    private static String plain(String s) {
+        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
+    }
+
+    /** true si el módulo pasa la pestaña y la búsqueda actuales. */
+    public static boolean matches(Module m) {
+        if (category.equals("on") && !m.isEnabled()) return false;
+        if (!category.equals("all") && !category.equals("on") && !categoryOf(m.id).equals(category)) return false;
+        String q = plain(query.trim());
+        return q.isEmpty() || plain(m.name).contains(q) || plain(m.description).contains(q);
+    }
+
+    /** «textWidth» mide el texto con la fuente del juego (cada versión la llama distinto). */
+    public static Layout layout(ModuleManager modules, int sw, int sh, ToIntFunction<String> textWidth) {
+        Layout L = new Layout();
+        List<Module> all = modules.all();
+        int W = Math.min(sw - 16, 480), H = Math.min(sh - 12, 310);
+        int x = (sw - W) / 2, y = (sh - H) / 2;
+        L.panel = new Rect(x, y, W, H);
+        L.close = new Rect(x + W - 22, y + 5, 16, 16);
+        L.options = new Rect(x + W - 41, y + 5, 16, 16);
+
+        // Pestañas: solo las categorías que tienen algún módulo en esta versión.
+        int tx = x + 10, ty = y + 32;
+        for (int i = 0; i < TAB_IDS.length; i++) {
+            String id = TAB_IDS[i];
+            boolean any = id.equals("all") || id.equals("on");
+            for (Module m : all) if (categoryOf(m.id).equals(id)) any = true;
+            if (!any) continue;
+            int w = textWidth.applyAsInt(TAB_NAMES[i]) + 12;
+            L.tabIds.add(id);
+            L.tabNames.add(TAB_NAMES[i]);
+            L.tabs.add(new Rect(tx, ty, w, 15));
+            tx += w + 2;
         }
-        g.centered("\u00a77Shift derecho para abrir y cerrar", sw / 2, top + panelH - 12, 0xFF777777);
+        if (!L.tabIds.contains(category)) category = "all";
+        int searchW = Math.max(60, Math.min(130, x + W - 10 - (tx + 6)));
+        L.search = new Rect(x + W - 10 - searchW, ty, searchW, 15);
+
+        // Cuadrícula: 3 o 4 columnas, la que deje menos huecos; el tamaño no cambia al filtrar.
+        int gx = x + 10, gy = y + 54, gw = W - 20, gh = H - 54 - 20;
+        int n = Math.max(1, all.size());
+        int cols = (gw >= 400 && (n % 4 == 0 || n % 4 > n % 3 && n % 3 != 0)) ? 4 : 3;
+        if (n % 3 == 0) cols = 3;
+        int gap = 6;
+        int rows = (n + cols - 1) / cols;
+        L.cardW = (gw - (cols - 1) * gap) / cols;
+        L.cardH = Math.max(28, Math.min(64, (gh - (rows - 1) * gap) / rows));
+        int blockH = rows * L.cardH + (rows - 1) * gap;
+        gy += Math.max(0, (gh - blockH) / 2);
+        L.grid = new Rect(gx, gy, gw, blockH);
+        L.cards = new Rect[all.size()];
+        int k = 0;
+        for (int i = 0; i < all.size(); i++) {
+            if (!matches(all.get(i))) continue;
+            int c = k % cols, r = k / cols;
+            L.cards[i] = new Rect(gx + c * (L.cardW + gap), gy + r * (L.cardH + gap), L.cardW, L.cardH);
+            k++;
+        }
+        L.shown = k;
+        return L;
+    }
+
+    /** Dibuja el panel completo. «openedAt» (ms) sirve para la animación de entrada de las tarjetas. */
+    public static void draw(Gfx g, ModuleManager modules, Layout L, String version, int sw, int sh,
+                            int mx, int my, boolean searchFocused, long openedAt) {
+        long now = System.currentTimeMillis();
+        g.fill(0, 0, sw, sh, 0x78000000);
+        Rect p = L.panel;
+        round(g, p.x, p.y, p.x2(), p.y2(), 0xE6101318);
+        outline(g, p.x, p.y, p.x2(), p.y2(), LINE);
+        accentLine(g, p.x + 2, p.y, p.x2() - 2, 0.95f);
+
+        // Barra superior con la identidad NOVA PX.
+        mark(g, p.x + 10, p.y + 8, 1, (float) Math.sin(time() * 2.2) * 0.5f + 0.5f);
+        String brand = "§lNOVA PX";
+        g.text(brand, p.x + 24, p.y + 9, WHITE);
+        int pillX = p.x + 24 + g.width(brand) + 6;
+        round(g, pillX, p.y + 7, pillX + g.width("MODS") + 8, p.y + 19, alpha(BLUE, 0.28f));
+        outline(g, pillX, p.y + 7, pillX + g.width("MODS") + 8, p.y + 19, alpha(BLUE, 0.9f));
+        g.text("MODS", pillX + 4, p.y + 9, CYAN);
+        if (!version.isEmpty()) g.text("v" + version, pillX + g.width("MODS") + 14, p.y + 9, DIM);
+        iconButton(g, L.options, I_GEAR, "menu.options", mx, my);
+        iconButton(g, L.close, I_CLOSE, "menu.close", mx, my);
+        g.fill(p.x + 1, p.y + 26, p.x2() - 1, p.y + 27, LINE);
+
+        // Pestañas.
+        for (int i = 0; i < L.tabs.size(); i++) {
+            Rect t = L.tabs.get(i);
+            boolean active = L.tabIds.get(i).equals(category);
+            float hv = anim("menu.tab." + L.tabIds.get(i), t.in(mx, my) && !active);
+            float on = anim("menu.tabon." + L.tabIds.get(i), active);
+            round(g, t.x, t.y, t.x2(), t.y2(), mix(alpha(GLASS_HOVER, hv), BLUE, on));
+            textCentered(g, L.tabNames.get(i), t.x + t.w / 2, t.y + 4, mix(mix(MUTED, WHITE, hv), WHITE, on));
+        }
+
+        // Buscador (el texto lo escribe el campo de Minecraft encima).
+        Rect s = L.search;
+        float sf = anim("menu.search", searchFocused);
+        round(g, s.x, s.y, s.x2(), s.y2(), mix(GLASS, GLASS_HOVER, Math.max(sf, s.in(mx, my) ? 0.5f : 0)));
+        outline(g, s.x, s.y, s.x2(), s.y2(), mix(LINE, CYAN, sf));
+        icon(g, I_SEARCH, s.x + 5, s.y + 3, 1, mix(DIM, CYAN, sf));
+        if (query.isEmpty() && !searchFocused) g.text(fit(g, "Buscar mods…", s.w - 22), s.x + 17, s.y + 4, DIM);
+
+        // Tarjetas.
+        List<Module> all = modules.all();
+        Module hovered = null;
+        int k = 0;
+        for (int i = 0; i < all.size(); i++) {
+            Rect r = L.cards[i];
+            if (r == null) continue;
+            Module m = all.get(i);
+            boolean over = r.in(mx, my);
+            if (over) hovered = m;
+            card(g, m, r, anim("menu.card." + m.id, over), anim("menu.on." + m.id, m.isEnabled()),
+                    easeOut((now - openedAt - k * 30L) / 260f));
+            k++;
+        }
+        if (L.shown == 0) {
+            String q = query.trim();
+            textCentered(g, q.isEmpty() ? "No hay mods activos en esta pestaña." : "Ningún mod coincide con «" + q + "».",
+                    p.x + p.w / 2, L.grid.y + L.grid.h / 2 - 4, MUTED);
+        }
+
+        // Pie: descripción del mod señalado o la ayuda.
+        g.fill(p.x + 1, p.y2() - 18, p.x2() - 1, p.y2() - 17, LINE);
+        String foot;
+        if (hovered != null) foot = hovered.description;
+        else {
+            int on = 0;
+            for (Module m : all) if (m.isEnabled()) on++;
+            foot = "§7Shift derecho para abrir y cerrar  ·  §b" + on + "§7 de " + all.size() + " activos";
+        }
+        textCentered(g, fit(g, foot, p.w - 20), p.x + p.w / 2, p.y2() - 12, hovered != null ? WHITE : MUTED);
+    }
+
+    /** Nombre sin el símbolo inicial (la tarjeta ya lleva su icono). */
+    private static String cardName(Module m) { return m.name.replaceFirst("^[^\\p{L}\\p{N}]+\\s*", ""); }
+
+    private static void iconButton(Gfx g, Rect r, String[] ic, String key, int mx, int my) {
+        float hv = anim(key, r.in(mx, my));
+        round(g, r.x, r.y, r.x2(), r.y2(), alpha(GLASS_HOVER, hv));
+        if (hv > 0.01f) outline(g, r.x, r.y, r.x2(), r.y2(), alpha(BLUE, hv * 0.8f));
+        icon(g, ic, r.x + (r.w - 9) / 2, r.y + (r.h - 9) / 2, 1, mix(MUTED, WHITE, hv));
+    }
+
+    /** Tarjeta de un mod: icono, nombre y estado. hv = ratón encima, on = encendido, in = animación de entrada (0..1). */
+    private static void card(Gfx g, Module m, Rect r, float hv, float on, float in) {
+        if (in <= 0.02f) return;
+        int x1 = r.x, y1 = r.y, x2 = r.x2(), y2 = r.y2();
+        round(g, x1, y1, x2, y2, alpha(mix(GLASS, GLASS_HOVER, hv), in));
+        outline(g, x1, y1, x2, y2, alpha(mix(LINE, alpha(BLUE, 0.9f), Math.max(hv, on * 0.45f)), in));
+        if (on > 0.01f) g.fill(x1 + 2, y1 + 1, x2 - 2, y1 + 2, alpha(CYAN, 0.55f * on * in));
+        if (in < 0.6f) return; // el contenido aparece cuando la tarjeta ya está casi entera
+
+        // Estado (pastilla abajo).
+        int py1 = y2 - 15, py2 = y2 - 4;
+        int pw = x2 - x1 - 8;
+        round(g, x1 + 4, py1, x2 - 4, py2, OFF);
+        if (on > 0.01f) {
+            int c1 = alpha(BLUE, on), c2 = alpha(CYAN, on);
+            roundGrad(g, x1 + 4, py1, x2 - 4, py2, c1, c2);
+        }
+        boolean wide = g.width("DESACTIVADO") + 8 <= pw;
+        String state = m.isEnabled() ? (wide ? "ACTIVADO" : "ON") : (wide ? "DESACTIVADO" : "OFF");
+        textCentered(g, state, (x1 + x2) / 2, py1 + 2, m.isEnabled() ? WHITE : MUTED);
+
+        // Icono y nombre, centrados en el espacio de arriba.
+        int areaTop = y1 + 3, areaBot = py1 - 1;
+        int px = (areaBot - areaTop) >= 34 ? 2 : 1;
+        boolean showIcon = (areaBot - areaTop) >= 22;
+        int total = (showIcon ? 9 * px + 4 : 0) + 8;
+        int ty = areaTop + Math.max(0, (areaBot - areaTop - total) / 2);
+        int cx = (x1 + x2) / 2;
+        if (showIcon) {
+            int ic = mix(mix(DIM, CYAN, on), WHITE, hv * 0.35f);
+            icon(g, moduleIcon(m.id), cx - 9 * px / 2, ty, px, ic);
+            ty += 9 * px + 4;
+        }
+        textCentered(g, fit(g, cardName(m), x2 - x1 - 8), cx, ty, mix(MUTED, WHITE, Math.max(on, hv)));
     }
 }

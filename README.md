@@ -22,6 +22,8 @@ Pensado para usarse con el **[Nova PX Event Launcher](https://github.com/javierr
 
 Abre el menú con **Shift derecho** y activa o desactiva cada módulo. Tu elección se guarda en `config/nova-client.json`.
 
+El menú es un panel de mods con pestañas (Todos, Activos, Modos, HUD, Utilidad, Visual), buscador y tarjetas **ACTIVADO / DESACTIVADO**. De la 1.20 a la 1.21.11, la pantalla de inicio de Nova muestra además el botón **JUGAR**, la versión de Minecraft, el perfil (modo PvP o Clásico), tu cuenta y avisos sobre el texture pack Nova, sobre el fondo de Minecraft desenfocado.
+
 | Módulo | Qué hace |
 |---|---|
 | **FPS** | Fotogramas por segundo. |
