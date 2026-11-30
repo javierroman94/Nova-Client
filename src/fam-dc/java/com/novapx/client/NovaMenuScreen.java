@@ -16,6 +16,7 @@ public class NovaMenuScreen extends NovaScreenBase {
     private final String version;
     private final long openedAt = System.currentTimeMillis();
     private final List<ButtonWidget> cards = new ArrayList<>();
+    private final List<ButtonWidget> gears = new ArrayList<>();
     private MenuPainter.Layout layout;
     private TextFieldWidget search;
     private boolean backgroundDone;
@@ -42,6 +43,12 @@ public class NovaMenuScreen extends NovaScreenBase {
         addDrawable((ctx, mouseX, mouseY, delta) -> MenuPainter.draw(new Gfx(ctx), modules, layout, version, width, height,
                 mouseX, mouseY, search != null && search.isFocused(), openedAt));
 
+        // Los engranajes van antes que las tarjetas: así un clic en el engranaje no activa ni desactiva el mod.
+        gears.clear();
+        for (Module m : modules.all()) {
+            gears.add(invisible(new NovaUi.Rect(0, 0, 12, 12), Text.literal("Ajustes de " + m.name),
+                    x -> this.client.setScreen(new NovaCanvasScreen(new SettingsCanvas(modules, m)))));
+        }
         cards.clear();
         for (Module m : modules.all()) {
             ButtonWidget b = invisible(new NovaUi.Rect(0, 0, layout.cardW, layout.cardH), Text.literal(m.name), x -> {
@@ -62,6 +69,8 @@ public class NovaMenuScreen extends NovaScreenBase {
         search.setText(MenuPainter.query);
         search.setChangedListener(q -> { MenuPainter.query = q; relayout(); });
         addDrawableChild(search);
+        invisible(layout.hud, Text.literal("Editar HUD"),
+                x -> this.client.setScreen(new NovaCanvasScreen(new HudEditor(modules, () -> new NovaMenuScreen(modules)))));
         invisible(layout.options, Text.literal("Opciones"), x -> this.client.setScreen(new OptionsScreen(this, this.client.options)));
         invisible(layout.close, Text.literal("Cerrar"), x -> close());
         relayout();
@@ -75,6 +84,10 @@ public class NovaMenuScreen extends NovaScreenBase {
             ButtonWidget b = cards.get(i);
             b.visible = r != null;
             if (r != null) b.setPosition(r.x, r.y);
+            NovaUi.Rect gr = layout.gears[i];
+            ButtonWidget gb = gears.get(i);
+            gb.visible = gr != null;
+            if (gr != null) gb.setPosition(gr.x, gr.y);
         }
     }
 

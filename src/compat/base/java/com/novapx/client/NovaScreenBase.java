@@ -20,4 +20,12 @@ public abstract class NovaScreenBase extends Screen {
         super.renderBackground(ctx, mouseX, mouseY, delta);
         return true;
     }
+
+    /** Clic de ratón (0 = izquierdo, 1 = derecho). Devuelve true si la pantalla lo usa. */
+    protected boolean onMouseClick(double x, double y, int button) { return false; }
+
+    @Override
+    public boolean mouseClicked(double x, double y, int button) {
+        return onMouseClick(x, y, button) || super.mouseClicked(x, y, button);
+    }
 }

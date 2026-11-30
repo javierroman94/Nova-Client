@@ -43,22 +43,48 @@ public final class ModuleManager {
         for (Module m : modules) m.tick(client);
     }
 
-    /** Dibuja el HUD: primero el texto de los módulos simples y luego los módulos gráficos. */
+    /** Elemento del HUD ya colocado en pantalla. */
+    public static final class Placed {
+        public final Module module;
+        public final int x, y, w, h;
+        Placed(Module module, int x, int y, int w, int h) { this.module = module; this.x = x; this.y = y; this.w = w; this.h = h; }
+    }
+
+    /**
+     * Coloca los elementos del HUD de los módulos activos. Los que no se han movido van apilados arriba a la izquierda
+     * (como siempre: primero los de texto y luego los gráficos); los movidos, en su posición guardada.
+     * «preview» = editor del HUD: muestra datos de ejemplo cuando no los hay.
+     */
+    public List<Placed> layout(MinecraftClient client, Gfx g, int sw, int sh, boolean preview) {
+        List<Placed> out = new ArrayList<>();
+        int y = 4;
+        // Dos pasadas para mantener el orden de siempre: texto (una línea) y luego gráficos.
+        for (int pass = 0; pass < 2; pass++) {
+            for (Module m : modules) {
+                if (!m.isEnabled() || !m.hasHud()) continue;
+                int[] size = m.hudSize(client, g, preview);
+                if (size[0] <= 0 || size[1] <= 0) continue;
+                boolean text = size[1] <= 12;
+                if (text != (pass == 0)) continue;
+                int x, py;
+                if (m.hudX >= 0 && m.hudY >= 0) {
+                    x = Math.round(m.hudX * Math.max(0, sw - size[0]));
+                    py = Math.round(m.hudY * Math.max(0, sh - size[1]));
+                } else {
+                    x = text ? 3 : 6;
+                    py = text ? y : y + 4;
+                    y += text ? 14 : size[1] + 6;
+                }
+                out.add(new Placed(m, x, py, size[0], size[1]));
+            }
+        }
+        return out;
+    }
+
+    /** Dibuja el HUD (no mientras está abierto el editor del HUD, que lo dibuja él mismo). */
     public void draw(MinecraftClient client, Gfx ctx) {
-        if (client.options.hudHidden || Compat.debugOpen(client)) return;
-        int x = 6, y = 6;
-        for (Module m : modules) {
-            if (!m.isEnabled()) continue;
-            String line = m.line(client);
-            if (line == null) continue;
-            int w = ctx.width(line);
-            ctx.fill(x - 3, y - 2, x + w + 3, y + 10, 0x88000000);
-            ctx.text(line, x, y, 0xFFFFFFFF);
-            y += 14;
-        }
-        for (Module m : modules) {
-            if (!m.isEnabled()) continue;
-            y += m.draw(client, ctx, x, y + 2);
-        }
+        if (client.options.hudHidden || Compat.debugOpen(client) || HudEditor.isOpen(client)) return;
+        int sw = client.getWindow().getScaledWidth(), sh = client.getWindow().getScaledHeight();
+        for (Placed p : layout(client, ctx, sw, sh, false)) p.module.drawHud(client, ctx, p.x, p.y, false);
     }
 }

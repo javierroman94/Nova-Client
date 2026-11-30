@@ -125,6 +125,15 @@ public final class NovaUi {
         outline(g, x1 - 3, y1 - 3, x2 + 3, y2 + 3, alpha(BLUE, 0.12f * a));
     }
 
+    /** Interruptor (encendido = degradado de la marca con la bola a la derecha). «on» va de 0 a 1 para animarlo. */
+    public static void toggleSwitch(Gfx g, int x, int y, float on, float hover) {
+        int w = 22, h = 11;
+        round(g, x, y, x + w, y + h, mix(OFF, GLASS_HOVER, hover * 0.5f));
+        if (on > 0.01f) roundGrad(g, x, y, x + w, y + h, alpha(BLUE, on), alpha(CYAN, on));
+        int kx = x + 2 + Math.round((w - 11) * on);
+        round(g, kx, y + 2, kx + 7, y + h - 2, mix(MUTED, WHITE, on));
+    }
+
     // ---------- Texto ----------
 
     public static void textCentered(Gfx g, String s, int cx, int y, int color) { g.text(s, cx - g.width(s) / 2, y, color); }
@@ -148,6 +157,8 @@ public final class NovaUi {
     public static final String[] I_CUBE = {"000111000", "011111110", "111111111", "100111001", "110010011", "111010111", "111010111", "011010110", "000111000"};
     public static final String[] I_BACK = {"000010000", "000110000", "001110000", "011111111", "111111111", "011111111", "001110000", "000110000", "000010000"};
     public static final String[] I_WORLD = {"001111100", "010101010", "101010101", "111111111", "101010101", "111111111", "101010101", "010101010", "001111100"};
+    public static final String[] I_MOVE = {"000010000", "000111000", "000010000", "010010010", "111111111", "010010010", "000010000", "000111000", "000010000"};
+    public static final String[] I_RESET = {"001111100", "010000010", "100000001", "100000000", "100000000", "100000111", "010000011", "001111101", "000000001"};
     public static final String[] I_STAR = {"000010000", "000010000", "000111000", "001111100", "111111111", "001111100", "000111000", "000010000", "000010000"};
     // Iconos de los módulos.
     public static final String[] I_SWORD = {"000000011", "000000111", "000001110", "000011100", "100111000", "011110000", "001100000", "011010000", "110001000"};

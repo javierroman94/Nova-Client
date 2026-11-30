@@ -25,12 +25,14 @@ public final class MenuPainter {
 
     /** Posiciones de todo el panel para el tamaño de pantalla actual. */
     public static final class Layout {
-        public Rect panel, close, options, search, grid;
+        public Rect panel, close, options, hud, search, grid;
         public final List<String> tabIds = new ArrayList<>();
         public final List<String> tabNames = new ArrayList<>();
         public final List<Rect> tabs = new ArrayList<>();
         /** Una tarjeta por módulo (mismo orden que modules.all()); null si el filtro la oculta. */
         public Rect[] cards;
+        /** Engranaje de ajustes de cada tarjeta; null si el módulo no tiene ajustes o está oculto. */
+        public Rect[] gears;
         public int cardW, cardH, shown;
     }
 
@@ -47,6 +49,9 @@ public final class MenuPainter {
     private static String plain(String s) {
         return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT);
     }
+
+    /** true si el módulo tiene algo que ajustar (opciones propias o posición en el HUD). */
+    public static boolean hasSettings(Module m) { return !m.settings().isEmpty() || m.hasHud(); }
 
     /** true si el módulo pasa la pestaña y la búsqueda actuales. */
     public static boolean matches(Module m) {
@@ -65,6 +70,7 @@ public final class MenuPainter {
         L.panel = new Rect(x, y, W, H);
         L.close = new Rect(x + W - 22, y + 5, 16, 16);
         L.options = new Rect(x + W - 41, y + 5, 16, 16);
+        L.hud = new Rect(L.options.x - 4 - (textWidth.applyAsInt("Editar HUD") + 18), y + 5, textWidth.applyAsInt("Editar HUD") + 18, 16);
 
         // Pestañas: solo las categorías que tienen algún módulo en esta versión.
         int tx = x + 10, ty = y + 32;
@@ -96,11 +102,13 @@ public final class MenuPainter {
         gy += Math.max(0, (gh - blockH) / 2);
         L.grid = new Rect(gx, gy, gw, blockH);
         L.cards = new Rect[all.size()];
+        L.gears = new Rect[all.size()];
         int k = 0;
         for (int i = 0; i < all.size(); i++) {
             if (!matches(all.get(i))) continue;
             int c = k % cols, r = k / cols;
             L.cards[i] = new Rect(gx + c * (L.cardW + gap), gy + r * (L.cardH + gap), L.cardW, L.cardH);
+            if (hasSettings(all.get(i))) L.gears[i] = new Rect(L.cards[i].x2() - 15, L.cards[i].y + 3, 12, 12);
             k++;
         }
         L.shown = k;
@@ -126,6 +134,10 @@ public final class MenuPainter {
         outline(g, pillX, p.y + 7, pillX + g.width("MODS") + 8, p.y + 19, alpha(BLUE, 0.9f));
         g.text("MODS", pillX + 4, p.y + 9, CYAN);
         if (!version.isEmpty()) g.text("v" + version, pillX + g.width("MODS") + 14, p.y + 9, DIM);
+        float hh = anim("menu.hud", L.hud.in(mx, my));
+        glass(g, L.hud.x, L.hud.y, L.hud.x2(), L.hud.y2(), hh);
+        icon(g, I_MOVE, L.hud.x + 4, L.hud.y + 4, 1, mix(CYAN, WHITE, hh));
+        g.text("Editar HUD", L.hud.x + 15, L.hud.y + 4, mix(MUTED, WHITE, hh));
         iconButton(g, L.options, I_GEAR, "menu.options", mx, my);
         iconButton(g, L.close, I_CLOSE, "menu.close", mx, my);
         g.fill(p.x + 1, p.y + 26, p.x2() - 1, p.y + 27, LINE);
@@ -150,7 +162,7 @@ public final class MenuPainter {
 
         // Tarjetas.
         List<Module> all = modules.all();
-        Module hovered = null;
+        Module hovered = null, hoveredGear = null;
         int k = 0;
         for (int i = 0; i < all.size(); i++) {
             Rect r = L.cards[i];
@@ -158,8 +170,16 @@ public final class MenuPainter {
             Module m = all.get(i);
             boolean over = r.in(mx, my);
             if (over) hovered = m;
-            card(g, m, r, anim("menu.card." + m.id, over), anim("menu.on." + m.id, m.isEnabled()),
-                    easeOut((now - openedAt - k * 30L) / 260f));
+            float in = easeOut((now - openedAt - k * 30L) / 260f);
+            card(g, m, r, anim("menu.card." + m.id, over), anim("menu.on." + m.id, m.isEnabled()), in);
+            Rect gr = L.gears[i];
+            if (gr != null && in > 0.6f) {
+                boolean og = gr.in(mx, my);
+                if (og) hoveredGear = m;
+                float hg = anim("menu.gear." + m.id, og);
+                if (hg > 0.01f) round(g, gr.x - 1, gr.y - 1, gr.x2() + 1, gr.y2() + 1, alpha(BLUE, 0.35f * hg));
+                icon(g, I_GEAR, gr.x + 1, gr.y + 1, 1, mix(over ? MUTED : DIM, WHITE, hg));
+            }
             k++;
         }
         if (L.shown == 0) {
@@ -171,7 +191,8 @@ public final class MenuPainter {
         // Pie: descripción del mod señalado o la ayuda.
         g.fill(p.x + 1, p.y2() - 18, p.x2() - 1, p.y2() - 17, LINE);
         String foot;
-        if (hovered != null) foot = hovered.description;
+        if (hoveredGear != null) foot = "Ajustes de " + cardName(hoveredGear);
+        else if (hovered != null) foot = hovered.description;
         else {
             int on = 0;
             for (Module m : all) if (m.isEnabled()) on++;

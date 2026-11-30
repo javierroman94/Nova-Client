@@ -18,6 +18,7 @@ public class NovaMenuScreen extends Screen {
     private final String version;
     private final long openedAt = System.currentTimeMillis();
     private final List<ButtonWidget> cards = new ArrayList<>();
+    private final List<ButtonWidget> gears = new ArrayList<>();
     private MenuPainter.Layout layout;
     private TextFieldWidget search;
 
@@ -41,6 +42,12 @@ public class NovaMenuScreen extends Screen {
     @Override
     protected void init() {
         layout = computeLayout();
+        // Los engranajes van antes que las tarjetas: así un clic en el engranaje no activa ni desactiva el mod.
+        gears.clear();
+        for (Module m : modules.all()) {
+            gears.add(invisible(new NovaUi.Rect(0, 0, 12, 12),
+                    x -> Env.open(MinecraftClient.getInstance(), new NovaCanvasScreen(new SettingsCanvas(modules, m)))));
+        }
         cards.clear();
         for (Module m : modules.all()) {
             cards.add(invisible(new NovaUi.Rect(0, 0, layout.cardW, layout.cardH), x -> {
@@ -60,6 +67,8 @@ public class NovaMenuScreen extends Screen {
         search.setText(MenuPainter.query);
         search.setChangedListener(q -> { MenuPainter.query = q; relayout(); });
         addButton(search);
+        invisible(layout.hud, x -> Env.open(MinecraftClient.getInstance(),
+                new NovaCanvasScreen(new HudEditor(modules, () -> new NovaMenuScreen(modules)))));
         invisible(layout.options, x -> Env.open(MinecraftClient.getInstance(), new OptionsScreen(this, MinecraftClient.getInstance().options)));
         invisible(layout.close, x -> onClose());
         relayout();
@@ -73,6 +82,10 @@ public class NovaMenuScreen extends Screen {
             ButtonWidget b = cards.get(i);
             b.visible = r != null;
             if (r != null) { b.x = r.x; b.y = r.y; }
+            NovaUi.Rect gr = layout.gears[i];
+            ButtonWidget gb = gears.get(i);
+            gb.visible = gr != null;
+            if (gr != null) { gb.x = gr.x; gb.y = gr.y; }
         }
     }
 
