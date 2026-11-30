@@ -24,8 +24,9 @@ public final class ModuleManager {
 
     public ModuleManager() {
         // Modos: encender uno apaga el otro y ajusta módulos y gráficos (NovaMode).
-        modules.add(new ModeModule(true));
-        modules.add(new ModeModule(false));
+        modules.add(new ModeModule("pvp"));
+        modules.add(new ModeModule("classic"));
+        modules.add(new ModeModule("perf"));
         modules.add(new FpsModule());
         modules.add(new CpsModule());
         modules.add(new CoordsModule());

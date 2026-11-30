@@ -42,6 +42,9 @@ public abstract class Module {
     }
 
     /** Vuelve a los ajustes y la posición de fábrica. */
+    /** Olvida el texto guardado (tras cambiar un ajuste, para que la vista previa cambie al momento). */
+    public void refresh() { cachedAt = 0; }
+
     public void resetSettings() {
         for (Setting s : settings) s.reset();
         hudX = hudY = -1;
@@ -64,9 +67,17 @@ public abstract class Module {
     /** Texto de ejemplo para el editor y la vista previa cuando line() no tiene datos (por ejemplo, fuera de una partida). */
     protected String sampleLine() { return name; }
 
+    // El texto cambia como mucho una vez por tick: se guarda 50 ms para no rehacerlo en cada fotograma (más FPS).
+    private String cachedLine;
+    private long cachedAt;
+
     private String shownLine(boolean preview) {
-        String s = line(Minecraft.getInstance());
-        return s == null && preview ? sampleLine() : s;
+        long now = System.currentTimeMillis();
+        if (now - cachedAt >= 50 || now < cachedAt) {
+            cachedLine = line(Minecraft.getInstance());
+            cachedAt = now;
+        }
+        return cachedLine == null && preview ? sampleLine() : cachedLine;
     }
 
     /** Tamaño {ancho, alto} del elemento; {0, 0} si ahora no dibuja nada. «preview» = editor o vista previa. */

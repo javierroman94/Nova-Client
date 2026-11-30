@@ -159,6 +159,7 @@ public final class NovaUi {
     public static final String[] I_WORLD = {"001111100", "010101010", "101010101", "111111111", "101010101", "111111111", "101010101", "010101010", "001111100"};
     public static final String[] I_MOVE = {"000010000", "000111000", "000010000", "010010010", "111111111", "010010010", "000010000", "000111000", "000010000"};
     public static final String[] I_RESET = {"001111100", "010000010", "100000001", "100000000", "100000000", "100000111", "010000011", "001111101", "000000001"};
+    public static final String[] I_BOLT = {"000011100", "000111000", "001110000", "011111110", "000011100", "000111000", "001110000", "011100000", "010000000"};
     public static final String[] I_STAR = {"000010000", "000010000", "000111000", "001111100", "111111111", "001111100", "000111000", "000010000", "000010000"};
     // Iconos de los módulos.
     public static final String[] I_SWORD = {"000000011", "000000111", "000001110", "000011100", "100111000", "011110000", "001100000", "011010000", "110001000"};
@@ -192,6 +193,7 @@ public final class NovaUi {
         switch (id) {
             case "mode_pvp": return I_SWORD;
             case "mode_classic": return I_HOME;
+            case "mode_perf": return I_BOLT;
             case "fps": return I_FPS;
             case "cps": return I_MOUSE;
             case "coords": return I_PIN;

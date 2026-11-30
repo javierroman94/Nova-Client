@@ -26,7 +26,24 @@ public class PotionsModule extends Module {
     @Override public boolean hasHud() { return true; }
     @Override public boolean graphicHud() { return true; }
 
+    private List<String> cached;
+    private long cachedAt;
+    private boolean cachedPreview;
+
+    /** Las líneas se guardan 50 ms: los efectos cambian como mucho una vez por tick. */
     private List<String> lines(boolean preview) {
+        long now = System.currentTimeMillis();
+        if (cached == null || preview != cachedPreview || now - cachedAt >= 50 || now < cachedAt) {
+            cached = build(preview);
+            cachedAt = now;
+            cachedPreview = preview;
+        }
+        return cached;
+    }
+
+    @Override public void refresh() { cachedAt = 0; super.refresh(); }
+
+    private List<String> build(boolean preview) {
         List<String> out = new ArrayList<>();
         MinecraftClient c = MinecraftClient.getInstance();
         if (c.player != null) {

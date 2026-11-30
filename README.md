@@ -26,7 +26,7 @@ Cada mod con opciones tiene un **engranaje** en su tarjeta: formato del FPS, col
 
 El menú es un panel de mods con pestañas (Todos, Activos, Modos, HUD, Utilidad, Visual), buscador y tarjetas **ACTIVADO / DESACTIVADO**.
 
-En todas las versiones, la pantalla de inicio de Nova sustituye a la de Minecraft: botón **JUGAR**, versión de Minecraft, perfil (modo PvP o Clásico), tu cuenta y una campana con avisos: si hay una **versión nueva de Nova Client** en las releases y el estado del texture pack Nova. **Menú de Minecraft** abre la pantalla original.
+En todas las versiones, la pantalla de inicio de Nova sustituye a la de Minecraft: botón **JUGAR**, versión de Minecraft, perfil (modo PvP o Clásico), tu cuenta el **evento de Nova PX** en curso o el próximo (con cuenta atrás; se entra desde el Nova PX Event Launcher) y una campana con avisos: evento, **versión nueva de Nova Client**, si falta **Sodium** (más FPS) y el estado del texture pack Nova. **Menú de Minecraft** abre la pantalla original.
 
 | Módulo | Qué hace |
 |---|---|
@@ -36,6 +36,7 @@ En todas las versiones, la pantalla de inicio de Nova sustituye a la de Minecraf
 | **Teclas** | W A S D y espacio en pantalla; se iluminan al pulsarlas. |
 | **Armadura** | Tu armadura y el objeto en mano con su durabilidad. |
 | **Modo PvP** | Lo máximo de FPS al momento: gráficos bajos, sin nubes ni sombras, sin balanceo de cámara, con CPS y teclas en pantalla. Apaga el modo Clásico. |
+| **Modo Rendimiento** | Para ordenadores modestos: lo más ligero (distancia 6, gráficos rápidos, sin iluminación suave, nubes, sombras ni mipmaps). Apaga los otros modos. |
 | **Modo Clásico** | Para construir y explorar: gráficos bonitos, nubes, sombras, coordenadas y animaciones suaves. Apaga el modo PvP. |
 | **Pociones** | Efectos activos con su nivel y el tiempo que queda. |
 | **Ping** | Tu latencia con el servidor. |
@@ -44,6 +45,8 @@ En todas las versiones, la pantalla de inicio de Nova sustituye a la de Minecraf
 | **Zoom** | Mantén **C** para acercar la vista (suave, normal o fuerte); al soltar vuelve tu FOV. |
 | **Correr siempre** | Corres al avanzar sin mantener la tecla de correr. |
 | **Animaciones suaves** | El jugador respira, gira el torso al caminar y se inclina al correr (1.16.5 a 1.21.1). |
+
+**Más FPS en ordenadores modestos:** activa el **Modo Rendimiento** y usa Nova Client con **Sodium** y **Lithium** (el perfil Nova del launcher ya los instala). Nova Client además guarda los textos del HUD durante un tick en vez de rehacerlos en cada fotograma.
 
 Si tienes **Mod Menu**, Nova Client aparece en la lista de mods con su botón de configuración, que abre el panel de Nova.
 
@@ -72,42 +75,42 @@ Si usas el Nova PX Event Launcher, crea un perfil **Nova** y el launcher instala
 
 | Minecraft | Java | Archivo |
 |---|---|---|
-| 1.15.2 | Java 8 | `nova-client-0.6.1+mc1.15.2.jar` |
-| 1.16.5 | Java 8 | `nova-client-0.6.1+mc1.16.5.jar` |
-| 1.17 | Java 16 | `nova-client-0.6.1+mc1.17.jar` |
-| 1.17.1 | Java 16 | `nova-client-0.6.1+mc1.17.1.jar` |
-| 1.18 | Java 17 | `nova-client-0.6.1+mc1.18.jar` |
-| 1.18.1 | Java 17 | `nova-client-0.6.1+mc1.18.1.jar` |
-| 1.18.2 | Java 17 | `nova-client-0.6.1+mc1.18.2.jar` |
-| 1.19 | Java 17 | `nova-client-0.6.1+mc1.19.jar` |
-| 1.19.1 | Java 17 | `nova-client-0.6.1+mc1.19.1.jar` |
-| 1.19.2 | Java 17 | `nova-client-0.6.1+mc1.19.2.jar` |
-| 1.19.3 | Java 17 | `nova-client-0.6.1+mc1.19.3.jar` |
-| 1.19.4 | Java 17 | `nova-client-0.6.1+mc1.19.4.jar` |
-| 1.20 | Java 17 | `nova-client-0.6.1+mc1.20.jar` |
-| 1.20.1 | Java 17 | `nova-client-0.6.1+mc1.20.1.jar` |
-| 1.20.2 | Java 17 | `nova-client-0.6.1+mc1.20.2.jar` |
-| 1.20.3 | Java 17 | `nova-client-0.6.1+mc1.20.3.jar` |
-| 1.20.4 | Java 17 | `nova-client-0.6.1+mc1.20.4.jar` |
-| 1.20.5 | Java 21 | `nova-client-0.6.1+mc1.20.5.jar` |
-| 1.20.6 | Java 21 | `nova-client-0.6.1+mc1.20.6.jar` |
-| 1.21 | Java 21 | `nova-client-0.6.1+mc1.21.jar` |
-| 1.21.1 | Java 21 | `nova-client-0.6.1+mc1.21.1.jar` |
-| 1.21.2 | Java 21 | `nova-client-0.6.1+mc1.21.2.jar` |
-| 1.21.3 | Java 21 | `nova-client-0.6.1+mc1.21.3.jar` |
-| 1.21.4 | Java 21 | `nova-client-0.6.1+mc1.21.4.jar` |
-| 1.21.5 | Java 21 | `nova-client-0.6.1+mc1.21.5.jar` |
-| 1.21.6 | Java 21 | `nova-client-0.6.1+mc1.21.6.jar` |
-| 1.21.7 | Java 21 | `nova-client-0.6.1+mc1.21.7.jar` |
-| 1.21.8 | Java 21 | `nova-client-0.6.1+mc1.21.8.jar` |
-| 1.21.9 | Java 21 | `nova-client-0.6.1+mc1.21.9.jar` |
-| 1.21.10 | Java 21 | `nova-client-0.6.1+mc1.21.10.jar` |
-| 1.21.11 | Java 21 | `nova-client-0.6.1+mc1.21.11.jar` |
-| 26.1 | Java 25 | `nova-client-0.6.1+mc26.1.jar` |
-| 26.1.1 | Java 25 | `nova-client-0.6.1+mc26.1.1.jar` |
-| 26.1.2 | Java 25 | `nova-client-0.6.1+mc26.1.2.jar` |
-| 26.2 | Java 25 | `nova-client-0.6.1+mc26.2.jar` |
-| 26.3 | Java 25 | `nova-client-0.6.1+mc26.3.jar` |
+| 1.15.2 | Java 8 | `nova-client-0.7.0+mc1.15.2.jar` |
+| 1.16.5 | Java 8 | `nova-client-0.7.0+mc1.16.5.jar` |
+| 1.17 | Java 16 | `nova-client-0.7.0+mc1.17.jar` |
+| 1.17.1 | Java 16 | `nova-client-0.7.0+mc1.17.1.jar` |
+| 1.18 | Java 17 | `nova-client-0.7.0+mc1.18.jar` |
+| 1.18.1 | Java 17 | `nova-client-0.7.0+mc1.18.1.jar` |
+| 1.18.2 | Java 17 | `nova-client-0.7.0+mc1.18.2.jar` |
+| 1.19 | Java 17 | `nova-client-0.7.0+mc1.19.jar` |
+| 1.19.1 | Java 17 | `nova-client-0.7.0+mc1.19.1.jar` |
+| 1.19.2 | Java 17 | `nova-client-0.7.0+mc1.19.2.jar` |
+| 1.19.3 | Java 17 | `nova-client-0.7.0+mc1.19.3.jar` |
+| 1.19.4 | Java 17 | `nova-client-0.7.0+mc1.19.4.jar` |
+| 1.20 | Java 17 | `nova-client-0.7.0+mc1.20.jar` |
+| 1.20.1 | Java 17 | `nova-client-0.7.0+mc1.20.1.jar` |
+| 1.20.2 | Java 17 | `nova-client-0.7.0+mc1.20.2.jar` |
+| 1.20.3 | Java 17 | `nova-client-0.7.0+mc1.20.3.jar` |
+| 1.20.4 | Java 17 | `nova-client-0.7.0+mc1.20.4.jar` |
+| 1.20.5 | Java 21 | `nova-client-0.7.0+mc1.20.5.jar` |
+| 1.20.6 | Java 21 | `nova-client-0.7.0+mc1.20.6.jar` |
+| 1.21 | Java 21 | `nova-client-0.7.0+mc1.21.jar` |
+| 1.21.1 | Java 21 | `nova-client-0.7.0+mc1.21.1.jar` |
+| 1.21.2 | Java 21 | `nova-client-0.7.0+mc1.21.2.jar` |
+| 1.21.3 | Java 21 | `nova-client-0.7.0+mc1.21.3.jar` |
+| 1.21.4 | Java 21 | `nova-client-0.7.0+mc1.21.4.jar` |
+| 1.21.5 | Java 21 | `nova-client-0.7.0+mc1.21.5.jar` |
+| 1.21.6 | Java 21 | `nova-client-0.7.0+mc1.21.6.jar` |
+| 1.21.7 | Java 21 | `nova-client-0.7.0+mc1.21.7.jar` |
+| 1.21.8 | Java 21 | `nova-client-0.7.0+mc1.21.8.jar` |
+| 1.21.9 | Java 21 | `nova-client-0.7.0+mc1.21.9.jar` |
+| 1.21.10 | Java 21 | `nova-client-0.7.0+mc1.21.10.jar` |
+| 1.21.11 | Java 21 | `nova-client-0.7.0+mc1.21.11.jar` |
+| 26.1 | Java 25 | `nova-client-0.7.0+mc26.1.jar` |
+| 26.1.1 | Java 25 | `nova-client-0.7.0+mc26.1.1.jar` |
+| 26.1.2 | Java 25 | `nova-client-0.7.0+mc26.1.2.jar` |
+| 26.2 | Java 25 | `nova-client-0.7.0+mc26.2.jar` |
+| 26.3 | Java 25 | `nova-client-0.7.0+mc26.3.jar` |
 
 Cada versión se compila por separado en GitHub Actions (pestaña *Actions*) y al subir una etiqueta `vX.Y.Z` se publican todos los `.jar` en una sola release.
 

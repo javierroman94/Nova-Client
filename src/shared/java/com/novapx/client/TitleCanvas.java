@@ -58,6 +58,7 @@ public final class TitleCanvas implements Canvas {
         for (Module m : modules.all()) {
             if (m.isEnabled() && m.id.equals("mode_pvp")) return "PvP";
             if (m.isEnabled() && m.id.equals("mode_classic")) return "Clásico";
+            if (m.isEnabled() && m.id.equals("mode_perf")) return "Rendimiento";
         }
         return "Personalizado";
     }
@@ -71,6 +72,12 @@ public final class TitleCanvas implements Canvas {
 
     private List<Notice> buildNotices() {
         List<Notice> out = new ArrayList<>();
+        EventFeed.Event ev = EventFeed.get();
+        if (ev != null && ev.status.equals("active"))
+            out.add(new Notice(I_STAR, "En directo: " + ev.name, "Entra desde Nova PX Event Launcher", 0xFFFF5C6C));
+        else if (ev != null && ev.status.equals("soon"))
+            out.add(new Notice(I_CLOCK, "Pr\u00f3ximo evento: " + ev.name,
+                    (ev.startsAt > 0 ? "Empieza " + EventFeed.countdown(ev.startsAt) + " \u00b7 " : "") + "desde el launcher", CYAN));
         String update = UpdateCheck.newerThan(version);
         if (update != null) out.add(new Notice(I_STAR, "Nova Client v" + update + " disponible", UpdateCheck.RELEASES, 0xFFFFB547));
         int on = 0;
@@ -82,6 +89,8 @@ public final class TitleCanvas implements Canvas {
         try (Stream<Path> s = Files.list(FabricLoader.getInstance().getGameDir().resolve("resourcepacks"))) {
             installed = s.anyMatch(p -> p.getFileName().toString().contains("Nova-Pack"));
         } catch (Exception ignored) {}
+        if (!FabricLoader.getInstance().isModLoaded("sodium"))
+            out.add(new Notice(I_FPS, "M\u00e1s FPS: instala Sodium", "Modrinth \u00b7 o el perfil Nova del launcher", 0xFFFFB547));
         if (enabled) out.add(new Notice(I_CUBE, "Texture pack Nova activo", "Menús y bloques con estilo Nova", BLUE));
         else if (installed) out.add(new Notice(I_CUBE, "Texture pack Nova sin activar", "Opciones → Paquetes de recursos", 0xFFFFB547));
         else out.add(new Notice(I_CUBE, "Descarga el texture pack Nova", "Nova-Pack.zip en las releases de GitHub", BLUE));
@@ -185,39 +194,46 @@ public final class TitleCanvas implements Canvas {
         g.centered(user.isEmpty() ? "?" : user.substring(0, 1).toUpperCase(), account.x + 9, account.y + 5, WHITE);
         g.text(fit(g, user, account.w - 24), account.x + 19, account.y + 5, WHITE);
 
-        int drop = Math.round((1 - intro) * -10);
-        int lw = wordmarkWidth(logoPx);
-        wordmark(g, cx - lw / 2, logoTop + drop, logoPx, ((t % 4f) / 4f) * 1.6f - 0.3f);
-        textCentered(g, "§bC L I E N T", cx, logoTop + 7 * logoPx + 5 + drop, CYAN);
+        // Con los avisos abiertos el centro no se dibuja: Minecraft pinta el texto después de los rectángulos,
+        // así que se vería a través del panel de avisos.
+        if (!noticesOpen) {
+            paintEventPill(g, cx, logoTop, mx, my, mouse);
 
-        int rise = Math.round((1 - easeOut((now - openedAt - 120) / 700f)) * 8);
-        float hp = hover("play", play, mx, my);
-        int py = play.y + rise;
-        glow(g, play.x, py, play.x2(), py + play.h, 0.35f + 0.65f * hp);
-        roundGrad(g, play.x, py, play.x2(), py + play.h, mix(BLUE, 0xFF4FAEFF, hp), mix(CYAN, 0xFF7CEBFF, hp));
-        int band = play.x + Math.round(((t % 3f) / 3f) * (play.w + 40)) - 20;
-        for (int i = 0; i < 10; i++) {
-            int bx = band + i;
-            if (bx > play.x + 2 && bx < play.x2() - 2) g.fill(bx, py + 2, bx + 1, py + play.h - 2, alpha(WHITE, 0.16f * (1 - Math.abs(i - 5) / 5f)));
+            int drop = Math.round((1 - intro) * -10);
+            int lw = wordmarkWidth(logoPx);
+            wordmark(g, cx - lw / 2, logoTop + drop, logoPx, ((t % 4f) / 4f) * 1.6f - 0.3f);
+            textCentered(g, "§bC L I E N T", cx, logoTop + 7 * logoPx + 5 + drop, CYAN);
+
+            int rise = Math.round((1 - easeOut((now - openedAt - 120) / 700f)) * 8);
+            float hp = hover("play", play, mx, my);
+            int py = play.y + rise;
+            glow(g, play.x, py, play.x2(), py + play.h, 0.35f + 0.65f * hp);
+            roundGrad(g, play.x, py, play.x2(), py + play.h, mix(BLUE, 0xFF4FAEFF, hp), mix(CYAN, 0xFF7CEBFF, hp));
+            int band = play.x + Math.round(((t % 3f) / 3f) * (play.w + 40)) - 20;
+            for (int i = 0; i < 10; i++) {
+                int bx = band + i;
+                if (bx > play.x + 2 && bx < play.x2() - 2) g.fill(bx, py + 2, bx + 1, py + play.h - 2, alpha(WHITE, 0.16f * (1 - Math.abs(i - 5) / 5f)));
+            }
+            g.fill(play.x + 2, py + 1, play.x2() - 2, py + 2, 0x40FFFFFF);
+            String jugar = "§lJUGAR";
+            int jw = g.width(jugar) + 13;
+            icon(g, I_PLAY, cx - jw / 2, py + 9, 1, WHITE);
+            g.text(jugar, cx - jw / 2 + 13, py + 9, WHITE);
+
+            secondary(g, single, I_WORLD, "Un jugador", "single", rise, mx, my);
+            secondary(g, mods, I_GRID, "Mods", "modsbtn", rise, mx, my);
+
+            glass(g, chipVersion.x, chipVersion.y + rise, chipVersion.x2(), chipVersion.y2() + rise, 0);
+            icon(g, I_CUBE, chipVersion.x + 5, chipVersion.y + 4 + rise, 1, CYAN);
+            g.text(verLabel, chipVersion.x + 18, chipVersion.y + 4 + rise, MUTED);
+            float hpr = hover("profile", chipProfile, mx, my);
+            glass(g, chipProfile.x, chipProfile.y + rise, chipProfile.x2(), chipProfile.y2() + rise, hpr);
+            icon(g, "PvP".equals(profile) ? I_SWORD : "Rendimiento".equals(profile) ? I_BOLT : ("Personalizado".equals(profile) ? I_STAR : I_HOME),
+                    chipProfile.x + 5, chipProfile.y + 4 + rise, 1, mix(BLUE, CYAN, hpr));
+            g.text(profLabel, chipProfile.x + 18, chipProfile.y + 4 + rise, MUTED);
+            g.text("▾", chipProfile.x2() - 11, chipProfile.y + 4 + rise, mix(MUTED, WHITE, hpr));
+
         }
-        g.fill(play.x + 2, py + 1, play.x2() - 2, py + 2, 0x40FFFFFF);
-        String jugar = "§lJUGAR";
-        int jw = g.width(jugar) + 13;
-        icon(g, I_PLAY, cx - jw / 2, py + 9, 1, WHITE);
-        g.text(jugar, cx - jw / 2 + 13, py + 9, WHITE);
-
-        secondary(g, single, I_WORLD, "Un jugador", "single", rise, mx, my);
-        secondary(g, mods, I_GRID, "Mods", "modsbtn", rise, mx, my);
-
-        glass(g, chipVersion.x, chipVersion.y + rise, chipVersion.x2(), chipVersion.y2() + rise, 0);
-        icon(g, I_CUBE, chipVersion.x + 5, chipVersion.y + 4 + rise, 1, CYAN);
-        g.text(verLabel, chipVersion.x + 18, chipVersion.y + 4 + rise, MUTED);
-        float hpr = hover("profile", chipProfile, mx, my);
-        glass(g, chipProfile.x, chipProfile.y + rise, chipProfile.x2(), chipProfile.y2() + rise, hpr);
-        icon(g, "PvP".equals(profile) ? I_SWORD : ("Personalizado".equals(profile) ? I_STAR : I_HOME),
-                chipProfile.x + 5, chipProfile.y + 4 + rise, 1, mix(BLUE, CYAN, hpr));
-        g.text(profLabel, chipProfile.x + 18, chipProfile.y + 4 + rise, MUTED);
-        g.text("▾", chipProfile.x2() - 11, chipProfile.y + 4 + rise, mix(MUTED, WHITE, hpr));
 
         g.fill(0, h - BOTTOM, w, h, 0x90101318);
         g.fill(0, h - BOTTOM, w, h - BOTTOM + 1, LINE);
@@ -239,6 +255,24 @@ public final class TitleCanvas implements Canvas {
         }
 
         if (noticesOpen) paintNotices(g, w, bell, notices);
+    }
+
+    /** «EN DIRECTO · nombre» o «PRÓXIMO EVENTO · nombre · en 2 h» encima del logo; un clic abre los avisos. */
+    private void paintEventPill(Gfx g, int cx, int logoTop, int mx, int my, Mouse mouse) {
+        EventFeed.Event ev = EventFeed.get();
+        if (ev == null || ev.status.equals("ended") || logoTop - TOP < 24) return;
+        boolean live = ev.status.equals("active");
+        String label = (live ? "\u00a7lEN DIRECTO" : "\u00a7lPR\u00d3XIMO EVENTO") + "\u00a7r \u00b7 " + ev.name
+                + (!live && ev.startsAt > 0 ? " \u00b7 " + EventFeed.countdown(ev.startsAt) : "");
+        int w = Math.min(g.width(label) + 22, 360), x = cx - w / 2, y = logoTop - 20;
+        Rect r = new Rect(x, y, w, 14);
+        float hv = hover("event", r, mx, my);
+        glass(g, r.x, r.y, r.x2(), r.y2(), hv);
+        float pulse = (float) Math.sin(time() * 4) * 0.5f + 0.5f;
+        int dot = live ? mix(0xFFFF5C6C, 0xFFFFB0B8, pulse) : mix(BLUE, CYAN, pulse);
+        round(g, x + 5, y + 4, x + 11, y + 10, dot);
+        g.text(fit(g, label, w - 20), x + 15, y + 3, WHITE);
+        if (mouse.clicked && r.in(mx, my) && !noticesOpen) { noticesOpen = true; noticesSeen = true; mouse.clicked = false; }
     }
 
     private float hover(String key, Rect r, int mx, int my) { return anim("title." + key, r.in(mx, my) && !noticesOpen); }

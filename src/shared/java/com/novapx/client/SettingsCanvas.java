@@ -54,7 +54,7 @@ public final class SettingsCanvas implements Canvas {
         int right = x + rowsW - 10;
         row(g, x, ry, rowsW, "Activado", mx, my, "row.enabled");
         toggleSwitch(g, right - 22, ry + 4, anim("set.on." + module.id, module.isEnabled()), rowHit(x, ry, rowsW, mx, my) ? 1 : 0);
-        if (mouse.clicked && rowHit(x, ry, rowsW, mx, my)) { module.toggle(); Config.save(modules); }
+        if (mouse.clicked && rowHit(x, ry, rowsW, mx, my)) { module.toggle(); module.refresh(); Config.save(modules); }
         ry += ROW;
 
         for (Setting s : module.settings()) {
@@ -62,7 +62,7 @@ public final class SettingsCanvas implements Canvas {
             row(g, x, ry, rowsW, s.name, mx, my, "row." + s.id);
             if (s instanceof Setting.Toggle) {
                 toggleSwitch(g, right - 22, ry + 4, anim("set.t." + module.id + s.id, ((Setting.Toggle) s).get()), over ? 1 : 0);
-                if (over && (mouse.clicked || mouse.rightClicked)) { s.cycle(1); Config.save(modules); }
+                if (over && (mouse.clicked || mouse.rightClicked)) { s.cycle(1); module.refresh(); Config.save(modules); }
             } else {
                 String v = s.display();
                 int pw = Math.max(74, g.width(v) + 26), px = right - pw;
@@ -72,8 +72,8 @@ public final class SettingsCanvas implements Canvas {
                 g.text("›", right - 9, ry + 5, over && mx >= px + pw / 3 ? CYAN : MUTED);
                 textCentered(g, v, px + pw / 2, ry + 5, WHITE);
                 if (s.id.equals("color") || s.id.equals("pressed")) g.fill(px + 12, ry + 7, px + 17, ry + 12, Setting.colorOf((Setting.Choice) s));
-                if (over && mouse.clicked) { s.cycle(mx < px + pw / 3 ? -1 : 1); Config.save(modules); }
-                if (over && mouse.rightClicked) { s.cycle(-1); Config.save(modules); }
+                if (over && mouse.clicked) { s.cycle(mx < px + pw / 3 ? -1 : 1); module.refresh(); Config.save(modules); }
+                if (over && mouse.rightClicked) { s.cycle(-1); module.refresh(); Config.save(modules); }
             }
             ry += ROW;
         }
@@ -117,7 +117,7 @@ public final class SettingsCanvas implements Canvas {
         if (mouse.clicked) {
             if (backR.in(mx, my) || doneR.in(mx, my)) back();
             else if (closeR.in(mx, my)) close();
-            else if (resetR.in(mx, my)) { module.resetSettings(); Config.save(modules); }
+            else if (resetR.in(mx, my)) { module.resetSettings(); module.refresh(); Config.save(modules); }
         }
     }
 

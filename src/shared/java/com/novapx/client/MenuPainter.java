@@ -38,7 +38,7 @@ public final class MenuPainter {
 
     static String categoryOf(String id) {
         switch (id) {
-            case "mode_pvp": case "mode_classic": return "modes";
+            case "mode_pvp": case "mode_classic": case "mode_perf": return "modes";
             case "fps": case "cps": case "coords": case "keystrokes": case "armor":
             case "potions": case "ping": case "clock": case "memory": return "hud";
             case "zoom": case "autosprint": return "util";

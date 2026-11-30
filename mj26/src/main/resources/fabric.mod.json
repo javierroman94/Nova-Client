@@ -15,5 +15,6 @@
   "mixins": ["nova_client.mixins.json"],
   "environment": "client",
   "entrypoints": { "client": ["com.novapx.client.NovaClient"], "modmenu": ["com.novapx.client.NovaModMenu"] },
-  "depends": { "fabricloader": ">=0.18.0", "minecraft": "${mc_range}", "java": ">=25", "fabric-api": "*" }
+  "depends": { "fabricloader": ">=0.18.0", "minecraft": "${mc_range}", "java": ">=25", "fabric-api": "*" },
+  "suggests": { "sodium": "*", "lithium": "*" }
 }
