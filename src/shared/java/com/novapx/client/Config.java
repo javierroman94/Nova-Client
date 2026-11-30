@@ -38,7 +38,7 @@ public final class Config {
                 }
             }
         } catch (Exception e) {
-            Env.warn("No se pudo leer la configuración de Nova Client: " + e);
+            Nav.warn("No se pudo leer la configuración de Nova Client: " + e);
         }
     }
 
@@ -67,7 +67,7 @@ public final class Config {
             root.add("hud", hud);
             Files.write(file(), GSON.toJson(root).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         } catch (Exception e) {
-            Env.warn("No se pudo guardar la configuración de Nova Client: " + e);
+            Nav.warn("No se pudo guardar la configuración de Nova Client: " + e);
         }
     }
 }

@@ -24,7 +24,9 @@ Abre el menú con **Shift derecho** y activa o desactiva cada módulo. Tu elecci
 
 Cada mod con opciones tiene un **engranaje** en su tarjeta: formato del FPS, color del texto, fondo (Oscuro, Nova o sin fondo), barra espaciadora de las teclas, durabilidad en número o porcentaje, nivel de zoom… con vista previa en directo. Con **Editar HUD** arrastras cada elemento (FPS, CPS, coordenadas, teclas, armadura) a donde quieras; se pega a los bordes, al centro y a los demás elementos, y se mantiene en su sitio aunque cambies el tamaño de la ventana. **Reiniciar** lo devuelve todo arriba a la izquierda.
 
-El menú es un panel de mods con pestañas (Todos, Activos, Modos, HUD, Utilidad, Visual), buscador y tarjetas **ACTIVADO / DESACTIVADO**. De la 1.20 a la 1.21.11, la pantalla de inicio de Nova muestra además el botón **JUGAR**, la versión de Minecraft, el perfil (modo PvP o Clásico), tu cuenta y avisos sobre el texture pack Nova, sobre el fondo de Minecraft desenfocado.
+El menú es un panel de mods con pestañas (Todos, Activos, Modos, HUD, Utilidad, Visual), buscador y tarjetas **ACTIVADO / DESACTIVADO**.
+
+En todas las versiones, la pantalla de inicio de Nova sustituye a la de Minecraft: botón **JUGAR**, versión de Minecraft, perfil (modo PvP o Clásico), tu cuenta y una campana con avisos: si hay una **versión nueva de Nova Client** en las releases y el estado del texture pack Nova. **Menú de Minecraft** abre la pantalla original.
 
 | Módulo | Qué hace |
 |---|---|
@@ -35,7 +37,12 @@ El menú es un panel de mods con pestañas (Todos, Activos, Modos, HUD, Utilidad
 | **Armadura** | Tu armadura y el objeto en mano con su durabilidad. |
 | **Modo PvP** | Lo máximo de FPS al momento: gráficos bajos, sin nubes ni sombras, sin balanceo de cámara, con CPS y teclas en pantalla. Apaga el modo Clásico. |
 | **Modo Clásico** | Para construir y explorar: gráficos bonitos, nubes, sombras, coordenadas y animaciones suaves. Apaga el modo PvP. |
-| **Zoom** | Mantén **C** para acercar la vista; al soltar vuelve tu FOV. |
+| **Pociones** | Efectos activos con su nivel y el tiempo que queda. |
+| **Ping** | Tu latencia con el servidor. |
+| **Reloj** | La hora de tu ordenador (24 o 12 horas). |
+| **Memoria** | Memoria que usa el juego. |
+| **Zoom** | Mantén **C** para acercar la vista (suave, normal o fuerte); al soltar vuelve tu FOV. |
+| **Correr siempre** | Corres al avanzar sin mantener la tecla de correr. |
 | **Animaciones suaves** | El jugador respira, gira el torso al caminar y se inclina al correr (1.16.5 a 1.21.1). |
 
 Con Nova Client la ventana se llama **Nova PX · Minecraft …** y F3 muestra **nova** como cliente.

@@ -55,26 +55,29 @@ public abstract class Module {
     /** true si el módulo dibuja algo en el HUD (y se puede mover en el editor). */
     public boolean hasHud() { return false; }
 
+    /** true para elementos gráficos (teclas, armadura, pociones): en la posición automática van debajo de los de texto. */
+    public boolean graphicHud() { return false; }
+
     /** Línea de texto de los módulos simples (null si ahora no hay nada que mostrar). */
     public String line(MinecraftClient client) { return null; }
 
     /** Texto de ejemplo para el editor y la vista previa cuando line() no tiene datos (por ejemplo, fuera de una partida). */
     protected String sampleLine() { return name; }
 
-    private String shownLine(MinecraftClient client, boolean preview) {
-        String s = line(client);
+    private String shownLine(boolean preview) {
+        String s = line(MinecraftClient.getInstance());
         return s == null && preview ? sampleLine() : s;
     }
 
     /** Tamaño {ancho, alto} del elemento; {0, 0} si ahora no dibuja nada. «preview» = editor o vista previa. */
-    public int[] hudSize(MinecraftClient client, Gfx g, boolean preview) {
-        String s = shownLine(client, preview);
+    public int[] hudSize(Gfx g, boolean preview) {
+        String s = shownLine(preview);
         return s == null ? new int[]{0, 0} : new int[]{g.width(s) + 6, 12};
     }
 
     /** Dibuja el elemento con su esquina superior izquierda en (x, y). */
-    public void drawHud(MinecraftClient client, Gfx g, int x, int y, boolean preview) {
-        String s = shownLine(client, preview);
+    public void drawHud(Gfx g, int x, int y, boolean preview) {
+        String s = shownLine(preview);
         if (s == null) return;
         int w = g.width(s) + 6;
         if (textBackground != null) Setting.paintBackground(g, textBackground, x, y, x + w, y + 12);

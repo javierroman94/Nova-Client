@@ -1,11 +1,8 @@
 package com.novapx.client;
 
-import net.minecraft.client.MinecraftClient;
-import org.lwjgl.glfw.GLFW;
-
 /**
  * Ratón de las pantallas Canvas. Los clics llegan como eventos (press), así no se pierde ninguno aunque el juego vaya
- * a pocos FPS; si el botón sigue pulsado (para arrastrar) se lee de GLFW en cada fotograma.
+ * a pocos FPS; si el botón sigue pulsado (para arrastrar) se pregunta a Minecraft en cada fotograma.
  */
 public final class Mouse {
     private boolean wasLeft, wasRight, pendingLeft, pendingRight;
@@ -14,18 +11,11 @@ public final class Mouse {
 
     /** Empieza con el estado actual: el clic que abrió la pantalla no cuenta como clic dentro de ella. */
     public Mouse() {
-        wasLeft = pressed(GLFW.GLFW_MOUSE_BUTTON_LEFT);
-        wasRight = pressed(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+        wasLeft = pressed(0);
+        wasRight = pressed(1);
     }
 
-    private static boolean pressed(int button) {
-        try {
-            long h = MinecraftClient.getInstance().getWindow().getHandle();
-            return GLFW.glfwGetMouseButton(h, button) == GLFW.GLFW_PRESS;
-        } catch (Throwable t) {
-            return false;
-        }
-    }
+    private static boolean pressed(int button) { return Nav.mouseDown(button); }
 
     /** Lo llama la pantalla cuando Minecraft le avisa de un clic (0 = izquierdo, 1 = derecho). */
     public void press(int button) {
@@ -34,7 +24,7 @@ public final class Mouse {
     }
 
     public void update() {
-        boolean l = pressed(GLFW.GLFW_MOUSE_BUTTON_LEFT), r = pressed(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+        boolean l = pressed(0), r = pressed(1);
         clicked = pendingLeft;
         rightClicked = pendingRight;
         pendingLeft = pendingRight = false;

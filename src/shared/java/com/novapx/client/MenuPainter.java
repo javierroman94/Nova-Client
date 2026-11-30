@@ -39,8 +39,9 @@ public final class MenuPainter {
     static String categoryOf(String id) {
         switch (id) {
             case "mode_pvp": case "mode_classic": return "modes";
-            case "fps": case "cps": case "coords": case "keystrokes": case "armor": return "hud";
-            case "zoom": return "util";
+            case "fps": case "cps": case "coords": case "keystrokes": case "armor":
+            case "potions": case "ping": case "clock": case "memory": return "hud";
+            case "zoom": case "autosprint": return "util";
             case "smooth_anim": return "visual";
             default: return "other";
         }
@@ -89,12 +90,17 @@ public final class MenuPainter {
         int searchW = Math.max(60, Math.min(130, x + W - 10 - (tx + 6)));
         L.search = new Rect(x + W - 10 - searchW, ty, searchW, 15);
 
-        // Cuadrícula: 3 o 4 columnas, la que deje menos huecos; el tamaño no cambia al filtrar.
+        // Cuadrícula: 3, 4 o 5 columnas, las que dejen las tarjetas más cómodas; el tamaño no cambia al filtrar.
         int gx = x + 10, gy = y + 54, gw = W - 20, gh = H - 54 - 20;
         int n = Math.max(1, all.size());
-        int cols = (gw >= 400 && (n % 4 == 0 || n % 4 > n % 3 && n % 3 != 0)) ? 4 : 3;
-        if (n % 3 == 0) cols = 3;
-        int gap = 6;
+        int gap = 6, cols = 3;
+        float best = -1;
+        for (int c = 3; c <= 5; c++) {
+            int r = (n + c - 1) / c;
+            int ch = Math.min(64, (gh - (r - 1) * gap) / r), cw = (gw - (c - 1) * gap) / c;
+            float score = Math.min(ch, cw / 2.4f) - (r * c - n) * 0.5f; // poca penalización por huecos vacíos
+            if (score > best) { best = score; cols = c; }
+        }
         int rows = (n + cols - 1) / cols;
         L.cardW = (gw - (cols - 1) * gap) / cols;
         L.cardH = Math.max(28, Math.min(64, (gh - (rows - 1) * gap) / rows));
@@ -232,18 +238,25 @@ public final class MenuPainter {
         String state = m.isEnabled() ? (wide ? "ACTIVADO" : "ON") : (wide ? "DESACTIVADO" : "OFF");
         textCentered(g, state, (x1 + x2) / 2, py1 + 2, m.isEnabled() ? WHITE : MUTED);
 
-        // Icono y nombre, centrados en el espacio de arriba.
+        // Icono y nombre, centrados en el espacio de arriba. Si la tarjeta es baja, el icono va pequeño junto al nombre.
         int areaTop = y1 + 3, areaBot = py1 - 1;
         int px = (areaBot - areaTop) >= 34 ? 2 : 1;
-        boolean showIcon = (areaBot - areaTop) >= 22;
-        int total = (showIcon ? 9 * px + 4 : 0) + 8;
-        int ty = areaTop + Math.max(0, (areaBot - areaTop - total) / 2);
+        boolean iconAbove = (areaBot - areaTop) >= 22;
         int cx = (x1 + x2) / 2;
-        if (showIcon) {
-            int ic = mix(mix(DIM, CYAN, on), WHITE, hv * 0.35f);
+        int ic = mix(mix(DIM, CYAN, on), WHITE, hv * 0.35f);
+        int nameColor = mix(MUTED, WHITE, Math.max(on, hv));
+        int room = x2 - x1 - 8 - (hasSettings(m) ? 28 : 0); // deja sitio al engranaje a ambos lados para que el nombre siga centrado
+        if (iconAbove) {
+            int total = 9 * px + 4 + 8;
+            int ty = areaTop + Math.max(0, (areaBot - areaTop - total) / 2);
             icon(g, moduleIcon(m.id), cx - 9 * px / 2, ty, px, ic);
-            ty += 9 * px + 4;
+            textCentered(g, fit(g, cardName(m), room), cx, ty + 9 * px + 4, nameColor);
+        } else {
+            String name = fit(g, cardName(m), room - 13);
+            int lw = 13 + g.width(name), lx = cx - lw / 2;
+            int ty = areaTop + Math.max(0, (areaBot - areaTop - 9) / 2);
+            icon(g, moduleIcon(m.id), lx, ty, 1, ic);
+            g.text(name, lx + 13, ty + 1, nameColor);
         }
-        textCentered(g, fit(g, cardName(m), x2 - x1 - 8), cx, ty, mix(MUTED, WHITE, Math.max(on, hv)));
     }
 }

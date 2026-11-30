@@ -21,6 +21,7 @@ public class KeystrokesModule extends Module {
     }
 
     @Override public boolean hasHud() { return true; }
+    @Override public boolean graphicHud() { return true; }
 
     private void key(Gfx ctx, int x, int y, int w, String label, boolean on) {
         int off = background.index() == 1 ? 0xB0101318 : (background.index() == 2 ? 0x55FFFFFF : 0x88000000);
@@ -32,13 +33,14 @@ public class KeystrokesModule extends Module {
     }
 
     @Override
-    public int[] hudSize(MinecraftClient c, Gfx g, boolean preview) {
+    public int[] hudSize(Gfx g, boolean preview) {
         int step = SIZE + GAP;
         return new int[]{step * 3 - GAP, step * (space.get() ? 3 : 2) - GAP};
     }
 
     @Override
-    public void drawHud(MinecraftClient c, Gfx ctx, int x, int y, boolean preview) {
+    public void drawHud(Gfx ctx, int x, int y, boolean preview) {
+        MinecraftClient c = MinecraftClient.getInstance();
         KeyBinding[] o = com.novapx.client.Env.moveKeys(c);
         int step = SIZE + GAP;
         key(ctx, x + step, y, SIZE, "W", o[0].isPressed());

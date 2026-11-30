@@ -18,5 +18,17 @@ public final class Env {
     }
     public static net.minecraft.client.options.KeyBinding[] moveKeys(MinecraftClient c) { return new net.minecraft.client.options.KeyBinding[]{ c.options.keyForward, c.options.keyLeft, c.options.keyBack, c.options.keyRight, c.options.keyJump }; }
     public static void open(MinecraftClient c, Screen s) { c.openScreen(s); }
-    public static void initTitle() { }
+    public static void initTitle() { NovaTitle.init(); }
+
+    // Pantallas de Minecraft que abre la pantalla de inicio de Nova (sus nombres cambian entre versiones).
+    public static Screen worldsScreen(Screen parent) { return new net.minecraft.client.gui.screen.world.SelectWorldScreen(parent); }
+    public static Screen multiplayerScreen(Screen parent, MinecraftClient c) {
+        return c.options.skipMultiplayerWarning ? new net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen(parent)
+                : new net.minecraft.client.gui.screen.multiplayer.MultiplayerWarningScreen(parent);
+    }
+    public static Screen optionsScreen(Screen parent, MinecraftClient c) { return new net.minecraft.client.gui.screen.SettingsScreen(parent, c.options); }
+    public static Screen skinScreen(Screen parent, MinecraftClient c) { return new net.minecraft.client.gui.screen.options.SkinOptionsScreen(parent, c.options); }
+    public static String userName(MinecraftClient c) { return c.getSession().getUsername(); }
+    public static java.util.List<String> resourcePacks(MinecraftClient c) { return c.options.resourcePacks; }
+    public static boolean onGround(MinecraftClient c) { return c.player != null && c.player.onGround; }
 }

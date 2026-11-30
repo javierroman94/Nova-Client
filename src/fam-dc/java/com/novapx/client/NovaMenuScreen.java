@@ -47,7 +47,7 @@ public class NovaMenuScreen extends NovaScreenBase {
         gears.clear();
         for (Module m : modules.all()) {
             gears.add(invisible(new NovaUi.Rect(0, 0, 12, 12), Text.literal("Ajustes de " + m.name),
-                    x -> this.client.setScreen(new NovaCanvasScreen(new SettingsCanvas(modules, m)))));
+                    x -> Nav.openCanvas(new SettingsCanvas(modules, m))));
         }
         cards.clear();
         for (Module m : modules.all()) {
@@ -70,7 +70,7 @@ public class NovaMenuScreen extends NovaScreenBase {
         search.setChangedListener(q -> { MenuPainter.query = q; relayout(); });
         addDrawableChild(search);
         invisible(layout.hud, Text.literal("Editar HUD"),
-                x -> this.client.setScreen(new NovaCanvasScreen(new HudEditor(modules, () -> new NovaMenuScreen(modules)))));
+                x -> Nav.openCanvas(new HudEditor(modules, () -> Nav.openMenu(modules))));
         invisible(layout.options, Text.literal("Opciones"), x -> this.client.setScreen(new OptionsScreen(this, this.client.options)));
         invisible(layout.close, Text.literal("Cerrar"), x -> close());
         relayout();

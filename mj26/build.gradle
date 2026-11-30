@@ -18,6 +18,8 @@ processResources {
 }
 
 sourceSets.main.java.srcDir "src/fam-${project.findProperty('family') ?: 'a'}/java"
+// Interfaz de Nova compartida con el proyecto principal (panel, ajustes, editor del HUD, inicio); habla con Minecraft por Nav.
+sourceSets.main.java.srcDir "../src/shared/java"
 
 tasks.withType(JavaCompile).configureEach { options.release = 25 }
 java { withSourcesJar() }

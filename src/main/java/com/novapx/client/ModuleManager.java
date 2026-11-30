@@ -1,11 +1,16 @@
 package com.novapx.client;
 
 import com.novapx.client.modules.ArmorModule;
+import com.novapx.client.modules.AutoSprintModule;
+import com.novapx.client.modules.ClockModule;
 import com.novapx.client.modules.CoordsModule;
 import com.novapx.client.modules.CpsModule;
 import com.novapx.client.modules.FpsModule;
 import com.novapx.client.modules.KeystrokesModule;
+import com.novapx.client.modules.MemoryModule;
 import com.novapx.client.modules.ModeModule;
+import com.novapx.client.modules.PingModule;
+import com.novapx.client.modules.PotionsModule;
 import com.novapx.client.modules.SmoothAnimModule;
 import com.novapx.client.modules.ZoomModule;
 import net.minecraft.client.MinecraftClient;
@@ -26,7 +31,12 @@ public final class ModuleManager {
         modules.add(new CoordsModule());
         modules.add(new KeystrokesModule());
         modules.add(new ArmorModule());
+        modules.add(new PotionsModule());
+        modules.add(new PingModule());
+        modules.add(new ClockModule());
+        modules.add(new MemoryModule());
         modules.add(new ZoomModule());
+        modules.add(new AutoSprintModule());
         // Las animaciones necesitan un mixin que no existe en todas las versiones de Minecraft.
         if (hasMixins()) modules.add(new SmoothAnimModule());
         // Para añadir un módulo nuevo: crea la clase en modules/ y regístrala aquí.
@@ -55,16 +65,16 @@ public final class ModuleManager {
      * (como siempre: primero los de texto y luego los gráficos); los movidos, en su posición guardada.
      * «preview» = editor del HUD: muestra datos de ejemplo cuando no los hay.
      */
-    public List<Placed> layout(MinecraftClient client, Gfx g, int sw, int sh, boolean preview) {
+    public List<Placed> layout(Gfx g, int sw, int sh, boolean preview) {
         List<Placed> out = new ArrayList<>();
         int y = 4;
         // Dos pasadas para mantener el orden de siempre: texto (una línea) y luego gráficos.
         for (int pass = 0; pass < 2; pass++) {
             for (Module m : modules) {
                 if (!m.isEnabled() || !m.hasHud()) continue;
-                int[] size = m.hudSize(client, g, preview);
+                int[] size = m.hudSize(g, preview);
                 if (size[0] <= 0 || size[1] <= 0) continue;
-                boolean text = size[1] <= 12;
+                boolean text = !m.graphicHud();
                 if (text != (pass == 0)) continue;
                 int x, py;
                 if (m.hudX >= 0 && m.hudY >= 0) {
@@ -83,8 +93,8 @@ public final class ModuleManager {
 
     /** Dibuja el HUD (no mientras está abierto el editor del HUD, que lo dibuja él mismo). */
     public void draw(MinecraftClient client, Gfx ctx) {
-        if (client.options.hudHidden || Compat.debugOpen(client) || HudEditor.isOpen(client)) return;
+        if (client.options.hudHidden || Compat.debugOpen(client) || Nav.canvasOpen(HudEditor.class)) return;
         int sw = client.getWindow().getScaledWidth(), sh = client.getWindow().getScaledHeight();
-        for (Placed p : layout(client, ctx, sw, sh, false)) p.module.drawHud(client, ctx, p.x, p.y, false);
+        for (Placed p : layout(ctx, sw, sh, false)) p.module.drawHud(ctx, p.x, p.y, false);
     }
 }

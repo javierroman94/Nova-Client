@@ -1,7 +1,5 @@
 package com.novapx.client;
 
-import net.minecraft.client.MinecraftClient;
-
 import static com.novapx.client.NovaUi.*;
 
 /** Ajustes de un mod: activarlo, cada uno de sus ajustes, su posición en el HUD y una vista previa en directo. */
@@ -17,13 +15,12 @@ public final class SettingsCanvas implements Canvas {
     @Override public boolean showWorld() { return false; }
 
     @Override
-    public void back() { Env.open(MinecraftClient.getInstance(), new NovaMenuScreen(modules)); }
+    public void back() { Nav.openMenu(modules); }
 
-    private void close() { Env.open(MinecraftClient.getInstance(), null); }
+    private void close() { Nav.closeScreen(); }
 
     @Override
     public void render(Gfx g, int sw, int sh, int mx, int my, Mouse mouse) {
-        MinecraftClient c = MinecraftClient.getInstance();
         int rows = 1 + module.settings().size() + (module.hasHud() ? 1 : 0);
         int W = Math.min(sw - 16, 420);
         boolean preview = module.hasHud() && W >= 360;
@@ -90,7 +87,7 @@ public final class SettingsCanvas implements Canvas {
             icon(g, I_MOVE, b.x + 4, b.y + 3, 1, mix(CYAN, WHITE, hb));
             g.text(lbl, b.x + 16, b.y + 4, WHITE);
             if (mouse.clicked && rowHit(x, ry, rowsW, mx, my)) {
-                Env.open(c, new NovaCanvasScreen(new HudEditor(modules, () -> new NovaCanvasScreen(new SettingsCanvas(modules, module)))));
+                Nav.openCanvas(new HudEditor(modules, () -> Nav.openCanvas(new SettingsCanvas(modules, module))));
                 return;
             }
         }
@@ -101,8 +98,8 @@ public final class SettingsCanvas implements Canvas {
             round(g, px1, py1, px2, py2, 0x50000000);
             outline(g, px1, py1, px2, py2, LINE);
             textCentered(g, "Vista previa", (px1 + px2) / 2, py1 + 4, DIM);
-            int[] size = module.hudSize(c, g, true);
-            module.drawHud(c, g, (px1 + px2) / 2 - size[0] / 2, (py1 + 14 + py2) / 2 - size[1] / 2, true);
+            int[] size = module.hudSize(g, true);
+            module.drawHud(g, (px1 + px2) / 2 - size[0] / 2, (py1 + 14 + py2) / 2 - size[1] / 2, true);
             if (!module.isEnabled()) textCentered(g, "(desactivado)", (px1 + px2) / 2, py2 - 12, DIM);
         }
 

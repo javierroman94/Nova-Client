@@ -25,6 +25,7 @@ public class ArmorModule extends Module {
     }
 
     @Override public boolean hasHud() { return true; }
+    @Override public boolean graphicHud() { return true; }
 
     private List<ItemStack> stacks(MinecraftClient c) {
         List<ItemStack> out = new ArrayList<>();
@@ -44,8 +45,8 @@ public class ArmorModule extends Module {
     }
 
     @Override
-    public int[] hudSize(MinecraftClient c, Gfx g, boolean preview) {
-        List<ItemStack> list = stacks(c);
+    public int[] hudSize(Gfx g, boolean preview) {
+        List<ItemStack> list = stacks(MinecraftClient.getInstance());
         if (list.isEmpty()) return preview ? new int[]{44, 18 * (hand.get() ? 5 : 4)} : new int[]{0, 0};
         int w = 16;
         for (ItemStack s : list) { String l = label(s); if (l != null) w = Math.max(w, 20 + g.width(l)); }
@@ -53,8 +54,8 @@ public class ArmorModule extends Module {
     }
 
     @Override
-    public void drawHud(MinecraftClient c, Gfx g, int x, int y, boolean preview) {
-        List<ItemStack> list = stacks(c);
+    public void drawHud(Gfx g, int x, int y, boolean preview) {
+        List<ItemStack> list = stacks(MinecraftClient.getInstance());
         if (list.isEmpty()) {
             if (!preview) return;
             // Sin partida o sin armadura: huecos de ejemplo para colocarlo en el editor.

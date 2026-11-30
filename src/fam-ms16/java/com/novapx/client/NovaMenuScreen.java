@@ -46,7 +46,7 @@ public class NovaMenuScreen extends Screen {
         gears.clear();
         for (Module m : modules.all()) {
             gears.add(invisible(new NovaUi.Rect(0, 0, 12, 12),
-                    x -> Env.open(MinecraftClient.getInstance(), new NovaCanvasScreen(new SettingsCanvas(modules, m)))));
+                    x -> Nav.openCanvas(new SettingsCanvas(modules, m))));
         }
         cards.clear();
         for (Module m : modules.all()) {
@@ -67,8 +67,7 @@ public class NovaMenuScreen extends Screen {
         search.setText(MenuPainter.query);
         search.setChangedListener(q -> { MenuPainter.query = q; relayout(); });
         addButton(search);
-        invisible(layout.hud, x -> Env.open(MinecraftClient.getInstance(),
-                new NovaCanvasScreen(new HudEditor(modules, () -> new NovaMenuScreen(modules)))));
+        invisible(layout.hud, x -> Nav.openCanvas(new HudEditor(modules, () -> Nav.openMenu(modules))));
         invisible(layout.options, x -> Env.open(MinecraftClient.getInstance(), new OptionsScreen(this, MinecraftClient.getInstance().options)));
         invisible(layout.close, x -> onClose());
         relayout();

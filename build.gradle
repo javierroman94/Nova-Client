@@ -29,6 +29,9 @@ filesMatching('fabric.mod.json') { expand 'version': project.version, 'mc_range'
 // Pequeñas diferencias de API entre versiones de Minecraft viven en src/compat/<variante>.
 sourceSets.main.java.srcDir "src/compat/${project.compat}/java"
 sourceSets.main.java.srcDir "src/fam-${project.family}/java"
+// Interfaz de Nova (kit visual, panel, ajustes, editor del HUD, inicio) que no depende de la API de Minecraft:
+// la comparten este proyecto y el de 26.x (mj26). Todo lo de Minecraft pasa por la clase Nav de cada proyecto.
+sourceSets.main.java.srcDir "src/shared/java"
 // Marca Nova (F3 y título de ventana) en todas las versiones.
 loom { mixin { useLegacyMixinAp = true; add sourceSets.main, 'nova_client-refmap.json' } }
 sourceSets.main.java.srcDir "src/brand/java"

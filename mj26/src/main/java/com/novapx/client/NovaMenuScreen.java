@@ -3,63 +3,92 @@ package com.novapx.client;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Menú de Nova Client (Shift derecho): panel con cada módulo y un interruptor ON/OFF. */
+import java.util.ArrayList;
+import java.util.List;
+
+/** Menú de Nova Client (Shift derecho): panel de mods con pestañas, buscador y tarjetas ACTIVADO / DESACTIVADO. */
 public class NovaMenuScreen extends Screen {
-    private static final int PANEL_W = 340, ROW_H = 30, PAD = 14, HEADER_H = 46, FOOTER_H = 40;
     private final ModuleManager modules;
     private final String version;
-    private int left, top, panelH;
+    private final long openedAt = System.currentTimeMillis();
+    private final List<Button> cards = new ArrayList<>();
+    private final List<Button> gears = new ArrayList<>();
+    private MenuPainter.Layout layout;
+    private EditBox search;
 
     public NovaMenuScreen(ModuleManager modules) {
         super(Component.literal("Nova Client"));
         this.modules = modules;
-        this.version = FabricLoader.getInstance().getModContainer(NovaClient.ID).map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("");
+        this.version = FabricLoader.getInstance().getModContainer(NovaClient.ID)
+                .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("").split("\\+")[0];
     }
 
-    private static Component label(Module m) { return Component.literal(m.isEnabled() ? "§aON" : "§cOFF"); }
+    private MenuPainter.Layout computeLayout() { return MenuPainter.layout(modules, width, height, font::width); }
+
+    /** Botón sin dibujo propio: el aspecto lo pone MenuPainter; el botón aporta clic, sonido y teclado. */
+    private Button invisible(NovaUi.Rect r, String narration, Button.OnPress action) {
+        Button b = Button.builder(Component.empty(), action).bounds(r.x, r.y, r.w, r.h)
+                .createNarration(s -> Component.literal(narration)).build();
+        b.setAlpha(0f);
+        return addRenderableWidget(b);
+    }
 
     @Override
     protected void init() {
-        panelH = HEADER_H + modules.all().size() * ROW_H + FOOTER_H + 6;
-        left = this.width / 2 - PANEL_W / 2;
-        top = Math.max(8, this.height / 2 - panelH / 2);
-        int y = top + HEADER_H;
+        layout = computeLayout();
+        // Los engranajes van antes que las tarjetas: así un clic en el engranaje no activa ni desactiva el mod.
+        gears.clear();
         for (Module m : modules.all()) {
-            addRenderableWidget(Button.builder(label(m), b -> { m.toggle(); b.setMessage(label(m)); Config.save(modules); })
-                    .bounds(left + PANEL_W - PAD - 52, y + 4, 52, 20).build());
-            y += ROW_H;
+            gears.add(invisible(new NovaUi.Rect(0, 0, 12, 12), "Ajustes de " + m.name, x -> Nav.openCanvas(new SettingsCanvas(modules, m))));
         }
-        addRenderableWidget(Button.builder(Component.literal("Cerrar"), b -> onClose()).bounds(this.width / 2 - 50, top + panelH - FOOTER_H + 8, 100, 20).build());
+        cards.clear();
+        for (Module m : modules.all()) {
+            cards.add(invisible(new NovaUi.Rect(0, 0, layout.cardW, layout.cardH), m.name, x -> {
+                m.toggle();
+                Config.save(modules);
+                relayout();
+            }));
+        }
+        for (int i = 0; i < layout.tabs.size(); i++) {
+            String id = layout.tabIds.get(i);
+            invisible(layout.tabs.get(i), layout.tabNames.get(i), x -> { MenuPainter.category = id; relayout(); });
+        }
+        NovaUi.Rect s = layout.search;
+        search = new EditBox(font, s.x + 17, s.y + 4, s.w - 21, 10, Component.literal("Buscar mods"));
+        search.setBordered(false);
+        search.setMaxLength(32);
+        search.setValue(MenuPainter.query);
+        search.setResponder(q -> { MenuPainter.query = q; relayout(); });
+        addRenderableWidget(search);
+        invisible(layout.hud, "Editar HUD", x -> Nav.openCanvas(new HudEditor(modules, () -> Nav.openMenu(modules))));
+        invisible(layout.options, "Opciones", x -> Compat.open(minecraft, Compat.optionsScreen(this, minecraft)));
+        invisible(layout.close, "Cerrar", x -> onClose());
+        relayout();
+    }
+
+    /** Recoloca las tarjetas según la pestaña y la búsqueda (sin rehacer la pantalla, así el buscador no pierde el foco). */
+    private void relayout() {
+        layout = computeLayout();
+        for (int i = 0; i < cards.size(); i++) {
+            NovaUi.Rect r = layout.cards[i];
+            Button b = cards.get(i);
+            b.visible = r != null;
+            if (r != null) { b.setX(r.x); b.setY(r.y); }
+            NovaUi.Rect gr = layout.gears[i];
+            Button gb = gears.get(i);
+            gb.visible = gr != null;
+            if (gr != null) { gb.setX(gr.x); gb.setY(gr.y); }
+        }
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float delta) {
-        g.fill(0, 0, width, height, 0x66000000);
-        g.fill(left - 1, top - 1, left + PANEL_W + 1, top + panelH + 1, 0xFF7C4DFF);
-        g.fill(left, top, left + PANEL_W, top + panelH, 0xEE12101C);
-        g.fill(left, top, left + PANEL_W, top + HEADER_H - 6, 0xFF1B1730);
-        g.fill(left, top + HEADER_H - 6, left + PANEL_W, top + HEADER_H - 5, 0xFF7C4DFF);
-        int y = top + HEADER_H;
-        for (Module m : modules.all()) {
-            g.fill(left + 8, y + 1, left + PANEL_W - 8, y + ROW_H - 1, m.isEnabled() ? 0x337C4DFF : 0x1AFFFFFF);
-            y += ROW_H;
-        }
-        super.extractRenderState(g, mx, my, delta);
-        g.text(font, "§d§lNOVA §f§lCLIENT", left + PAD, top + 10, 0xFFFFFFFF);
-        g.text(font, "§7Activa o desactiva cada módulo" + (version.isEmpty() ? "" : "  ·  v" + version), left + PAD, top + 24, 0xFFAAAAAA);
-        y = top + HEADER_H;
-        for (Module m : modules.all()) {
-            g.text(font, (m.isEnabled() ? "§f" : "§7") + m.name, left + PAD, y + 5, 0xFFFFFFFF);
-            String d = m.description;
-            int max = PANEL_W - PAD * 2 - 60;
-            if (font.width(d) > max) d = font.plainSubstrByWidth(d, max - 6) + "…";
-            g.text(font, "§8" + d, left + PAD, y + 16, 0xFF888888);
-            y += ROW_H;
-        }
-        g.centeredText(font, "§7Shift derecho para abrir y cerrar", width / 2, top + panelH - 12, 0xFF777777);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        MenuPainter.draw(new Gfx(g), modules, layout, version, width, height, mouseX, mouseY, search != null && search.isFocused(), openedAt);
+        super.extractRenderState(g, mouseX, mouseY, delta);
     }
 
     @Override public boolean isPauseScreen() { return false; }

@@ -167,6 +167,11 @@ public final class NovaUi {
     public static final String[] I_PIN = {"001111100", "011111110", "111000111", "111000111", "011111110", "001111100", "000111000", "000010000", "000010000"};
     public static final String[] I_KEYS = {"000111000", "000111000", "000111000", "000000000", "110111011", "110111011", "110111011", "000000000", "111111111"};
     public static final String[] I_ARMOR = {"110000011", "111000111", "111111111", "011111110", "011111110", "011111110", "011111110", "011101110", "011000110"};
+    public static final String[] I_POTION = {"000111000", "000010000", "000111000", "001000100", "010000010", "011111110", "011111110", "011111110", "001111100"};
+    public static final String[] I_SIGNAL = {"000000011", "000000011", "000001111", "000001111", "000111111", "000111111", "011111111", "011111111", "111111111"};
+    public static final String[] I_CLOCK = {"001111100", "010000010", "100010001", "100010001", "100011101", "100000001", "100000001", "010000010", "001111100"};
+    public static final String[] I_CHIP = {"010101010", "111111111", "010000010", "110111011", "010111010", "110111011", "010000010", "111111111", "010101010"};
+    public static final String[] I_SPRINT = {"110001100", "011000110", "001100011", "000110001", "000011000", "000110001", "001100011", "011000110", "110001100"};
     public static final String[] I_RUN = {"000001100", "000001100", "000111000", "001011100", "010011010", "000010000", "000101000", "001000100", "010000010"};
 
     public static void icon(Gfx g, String[] p, int x, int y, int px, int color) {
@@ -194,6 +199,11 @@ public final class NovaUi {
             case "armor": return I_ARMOR;
             case "zoom": return I_SEARCH;
             case "smooth_anim": return I_RUN;
+            case "potions": return I_POTION;
+            case "ping": return I_SIGNAL;
+            case "clock": return I_CLOCK;
+            case "memory": return I_CHIP;
+            case "autosprint": return I_SPRINT;
             default: return I_CUBE;
         }
     }

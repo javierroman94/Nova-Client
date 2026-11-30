@@ -1,11 +1,8 @@
 package com.novapx.client;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Supplier;
 
 import static com.novapx.client.NovaUi.*;
 
@@ -18,31 +15,25 @@ public final class HudEditor implements Canvas {
     private static final int SNAP = 4, MARGIN = 2;
 
     private final ModuleManager modules;
-    private final Supplier<Screen> parent;
+    private final Runnable parent;
     private Module dragging;
     private int offX, offY;
     private final List<int[]> guides = new ArrayList<>(); // {vertical?1:0, posición}
     private NovaUi.Rect reset, done;
 
-    /** «parent» crea la pantalla a la que se vuelve con Esc o «Listo». */
-    public HudEditor(ModuleManager modules, Supplier<Screen> parent) { this.modules = modules; this.parent = parent; }
-
-    /** true si el editor está abierto (el HUD normal no se dibuja para no salir dos veces). */
-    public static boolean isOpen(MinecraftClient c) {
-        return c.currentScreen instanceof NovaCanvasScreen && ((NovaCanvasScreen) c.currentScreen).canvas instanceof HudEditor;
-    }
+    /** «parent» abre la pantalla a la que se vuelve con Esc o «Listo». */
+    public HudEditor(ModuleManager modules, Runnable parent) { this.modules = modules; this.parent = parent; }
 
     @Override public boolean showWorld() { return true; }
 
     @Override
     public void back() {
         Config.save(modules);
-        Env.open(MinecraftClient.getInstance(), parent.get());
+        parent.run();
     }
 
     @Override
     public void render(Gfx g, int sw, int sh, int mx, int my, Mouse mouse) {
-        MinecraftClient c = MinecraftClient.getInstance();
         g.fill(0, 0, sw, sh, 0x48000000);
         // Líneas del centro, muy suaves.
         g.fill(sw / 2, 0, sw / 2 + 1, sh, 0x14FFFFFF);
@@ -55,7 +46,7 @@ public final class HudEditor implements Canvas {
         done = new NovaUi.Rect(tbX + 6 + bw + gap, tbY + 18, bw, 16);
         boolean overBar = mx >= tbX && mx < tbX + tbW && my >= tbY && my < tbY + 40;
 
-        List<ModuleManager.Placed> items = modules.layout(c, g, sw, sh, true);
+        List<ModuleManager.Placed> items = modules.layout(g, sw, sh, true);
 
         if (mouse.clicked) {
             if (reset.in(mx, my)) {
@@ -93,13 +84,13 @@ public final class HudEditor implements Canvas {
                 dragging = null;
                 Config.save(modules);
             }
-            items = modules.layout(c, g, sw, sh, true);
+            items = modules.layout(g, sw, sh, true);
         }
 
         // Elementos con su marco.
         ModuleManager.Placed hovered = null;
         for (ModuleManager.Placed p : items) {
-            p.module.drawHud(c, g, p.x, p.y, true);
+            p.module.drawHud(g, p.x, p.y, true);
             boolean over = mx >= p.x && mx < p.x + p.w && my >= p.y && my < p.y + p.h && !overBar;
             if (over) hovered = p;
             float a = anim("hud." + p.module.id, over || p.module == dragging);
