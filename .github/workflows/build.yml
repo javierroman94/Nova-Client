@@ -88,6 +88,10 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      # Modrinth (opcional): secreto MODRINTH_TOKEN y variable MODRINTH_PROJECT_ID en Settings → Secrets and variables → Actions.
+      MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v4
       - id: v
@@ -118,3 +122,6 @@ jobs:
             jars/*.jar
             dist/Nova-Pack.zip
           generate_release_notes: true
+      - name: Publicar en Modrinth
+        if: steps.v.outputs.tag != '' && env.MODRINTH_TOKEN != '' && env.MODRINTH_PROJECT_ID != ''
+        run: python3 tools/modrinth_publish.py jars "${{ steps.v.outputs.tag }}"

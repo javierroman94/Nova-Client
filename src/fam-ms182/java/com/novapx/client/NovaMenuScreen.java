@@ -21,12 +21,20 @@ public class NovaMenuScreen extends Screen {
     private final List<ButtonWidget> gears = new ArrayList<>();
     private MenuPainter.Layout layout;
     private TextFieldWidget search;
+    /** Pantalla a la que se vuelve al cerrar (por ejemplo, la lista de Mod Menu); se mantiene al pasar por ajustes o el editor. */
+    private static Screen returnTo;
 
     public NovaMenuScreen(ModuleManager modules) {
         super(new LiteralText("Nova Client"));
         this.modules = modules;
         this.version = FabricLoader.getInstance().getModContainer(NovaClient.ID)
                 .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("").split("\\+")[0];
+    }
+
+    /** Abre el panel desde otra pantalla (Mod Menu) y vuelve a ella al cerrarlo. */
+    public NovaMenuScreen(ModuleManager modules, Screen parent) {
+        this(modules);
+        returnTo = parent;
     }
 
     private MenuPainter.Layout computeLayout() { return MenuPainter.layout(modules, width, height, new Gfx(null)::width); }
@@ -95,6 +103,14 @@ public class NovaMenuScreen extends Screen {
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         MenuPainter.draw(new Gfx(matrices), modules, layout, version, width, height, mouseX, mouseY, search.isFocused(), openedAt);
         super.render(matrices, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public void close() {
+        Screen back = returnTo;
+        returnTo = null;
+        if (back != null) Env.open(MinecraftClient.getInstance(), back);
+        else super.close();
     }
 
     @Override

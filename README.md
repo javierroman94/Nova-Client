@@ -45,6 +45,8 @@ En todas las versiones, la pantalla de inicio de Nova sustituye a la de Minecraf
 | **Correr siempre** | Corres al avanzar sin mantener la tecla de correr. |
 | **Animaciones suaves** | El jugador respira, gira el torso al caminar y se inclina al correr (1.16.5 a 1.21.1). |
 
+Si tienes **Mod Menu**, Nova Client aparece en la lista de mods con su botón de configuración, que abre el panel de Nova.
+
 Con Nova Client la ventana se llama **Nova PX · Minecraft …** y F3 muestra **nova** como cliente.
 
 El HUD se oculta solo con F1 y con el menú de depuración (F3).

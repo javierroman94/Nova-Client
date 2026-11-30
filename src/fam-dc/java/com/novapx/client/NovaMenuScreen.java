@@ -2,6 +2,7 @@ package com.novapx.client;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -19,6 +20,8 @@ public class NovaMenuScreen extends NovaScreenBase {
     private final List<ButtonWidget> gears = new ArrayList<>();
     private MenuPainter.Layout layout;
     private TextFieldWidget search;
+    /** Pantalla a la que se vuelve al cerrar (por ejemplo, la lista de Mod Menu); se mantiene al pasar por ajustes o el editor. */
+    private static Screen returnTo;
     private boolean backgroundDone;
 
     public NovaMenuScreen(ModuleManager modules) {
@@ -26,6 +29,12 @@ public class NovaMenuScreen extends NovaScreenBase {
         this.modules = modules;
         this.version = FabricLoader.getInstance().getModContainer(NovaClient.ID)
                 .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("").split("\\+")[0];
+    }
+
+    /** Abre el panel desde otra pantalla (Mod Menu) y vuelve a ella al cerrarlo. */
+    public NovaMenuScreen(ModuleManager modules, Screen parent) {
+        this(modules);
+        returnTo = parent;
     }
 
     /** Botón sin dibujo propio: el aspecto lo pone MenuPainter; el botón aporta clic, sonido y teclado. */
@@ -111,6 +120,14 @@ public class NovaMenuScreen extends NovaScreenBase {
         } finally {
             backgroundDone = false;
         }
+    }
+
+    @Override
+    public void close() {
+        Screen back = returnTo;
+        returnTo = null;
+        if (back != null) this.client.setScreen(back);
+        else super.close();
     }
 
     @Override
