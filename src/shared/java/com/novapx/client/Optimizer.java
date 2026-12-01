@@ -24,7 +24,7 @@ import java.util.stream.Stream;
 
 /**
  * Instala con un clic los mods de optimización más usados (Sodium, Lithium, FerriteCore, ModernFix, Entity Culling,
- * ImmediatelyFast) desde Modrinth, la versión que corresponde a tu Minecraft. Cada archivo se comprueba contra la
+ * ImmediatelyFast, C2ME, Not Enough Crashes y Log Cleaner) desde Modrinth, la versión que corresponde a tu Minecraft. Cada archivo se comprueba contra la
  * huella SHA-512 que publica Modrinth, solo se acepta la descarga desde cdn.modrinth.com y el juego se reinicia a mano
  * después. Todo va en segundo plano; si no hay conexión, se muestra el error y no se instala nada.
  */
@@ -34,13 +34,18 @@ public final class Optimizer {
     /** Un mod de la lista, con su estado actual (se lee desde la pantalla; lo cambian hilos de fondo). */
     public static final class Item {
         public final String slug, name, why, modId, filePrefix;
+        /** true = solo versiones estables (nada de alpha o beta); si no hay, se muestra «No disponible». */
+        public final boolean stableOnly;
         public volatile State state = State.CHECKING;
         public volatile String detail = "";
         volatile String url, filename, sha512;
         volatile long size;
 
-        Item(String slug, String name, String why, String modId, String filePrefix) {
+        Item(String slug, String name, String why, String modId, String filePrefix) { this(slug, name, why, modId, filePrefix, false); }
+
+        Item(String slug, String name, String why, String modId, String filePrefix, boolean stableOnly) {
             this.slug = slug; this.name = name; this.why = why; this.modId = modId; this.filePrefix = filePrefix;
+            this.stableOnly = stableOnly;
         }
     }
 
@@ -50,7 +55,10 @@ public final class Optimizer {
             new Item("ferrite-core", "FerriteCore", "Menos uso de memoria RAM", "ferritecore", "ferritecore"),
             new Item("modernfix", "ModernFix", "Arranque rápido y menos tirones", "modernfix", "modernfix"),
             new Item("entityculling", "Entity Culling", "No dibuja lo que no se ve", "entityculling", "entityculling"),
-            new Item("immediatelyfast", "ImmediatelyFast", "Interfaz y texto más rápidos", "immediatelyfast", "immediatelyfast")));
+            new Item("immediatelyfast", "ImmediatelyFast", "Interfaz y texto más rápidos", "immediatelyfast", "immediatelyfast"),
+            new Item("c2me-fabric", "C2ME", "Mundo más rápido: genera y carga chunks en paralelo", "c2me", "c2me", true),
+            new Item("notenoughcrashes", "Not Enough Crashes", "Si falla un mod, el juego no se cierra", "notenoughcrashes", "notenoughcrashes", true),
+            new Item("log-cleaner", "Log Cleaner", "Registros más cortos y limpios", "logcleaner", "logcleaner", true)));
 
     private static final String API = "https://api.modrinth.com/v2";
     private static final String CDN = "https://cdn.modrinth.com/";
@@ -172,7 +180,7 @@ public final class Optimizer {
             JsonObject v = e.getAsJsonObject();
             if (v.has("version_type") && "release".equals(v.get("version_type").getAsString())) { pick = v; break; }
         }
-        if (pick == null && versions.size() > 0) pick = versions.get(0).getAsJsonObject();
+        if (pick == null && !it.stableOnly && versions.size() > 0) pick = versions.get(0).getAsJsonObject();
         if (pick == null) { it.state = State.UNAVAILABLE; it.detail = "No existe para " + mc; return; }
         JsonObject file = null;
         for (JsonElement e : pick.getAsJsonArray("files")) {

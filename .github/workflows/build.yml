@@ -113,6 +113,9 @@ jobs:
         run: |
           pip install --quiet pillow
           python3 tools/gen_pack.py
+      - name: Generar los modpacks .mrpack
+        if: steps.v.outputs.tag != ''
+        run: python3 tools/build_mrpack.py jars "${{ steps.v.outputs.tag }}" dist/mrpack
       - if: steps.v.outputs.tag != ''
         uses: softprops/action-gh-release@v2
         with:
@@ -121,6 +124,7 @@ jobs:
           files: |
             jars/*.jar
             dist/Nova-Pack.zip
+            dist/mrpack/*.mrpack
           generate_release_notes: true
       - name: Publicar en Modrinth
         if: steps.v.outputs.tag != '' && env.MODRINTH_TOKEN != '' && env.MODRINTH_PROJECT_ID != ''
