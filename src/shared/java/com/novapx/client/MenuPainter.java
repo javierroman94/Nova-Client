@@ -52,7 +52,7 @@ public final class MenuPainter {
     }
 
     /** true si el módulo tiene algo que ajustar (opciones propias o posición en el HUD). */
-    public static boolean hasSettings(Module m) { return !m.settings().isEmpty() || m.hasHud(); }
+    public static boolean hasSettings(Module m) { return !m.settings().isEmpty() || m.hasHud() || m.actionLabel() != null; }
 
     /** true si el módulo pasa la pestaña y la búsqueda actuales. */
     public static boolean matches(Module m) {

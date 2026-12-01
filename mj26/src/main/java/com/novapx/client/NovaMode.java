@@ -40,6 +40,21 @@ public final class NovaMode {
         "enableVsync:false", "entityShadows:false", "bobView:false", "graphicsMode:0", "fancyGraphics:false",
         "ao:0", "ao:false", "mipmapLevels:0", "entityDistanceScaling:0.5", "renderClouds:false", "renderClouds:\"false\""
     };
+    /** Nivel «Máximo» del modo Rendimiento: igual, pero con distancia de renderizado 4. */
+    private static String[] perfMax() {
+        String[] out = PERF.clone();
+        for (int i = 0; i < out.length; i++) if (out[i].startsWith("renderDistance:")) out[i] = "renderDistance:4";
+        return out;
+    }
+
+    private static boolean perfMaxSelected(ModuleManager modules) {
+        for (Module m : modules.all()) {
+            if (!m.id.equals("mode_perf")) continue;
+            for (Setting s : m.settings()) if (s.id.equals("level") && s instanceof Setting.Choice) return ((Setting.Choice) s).index() == 1;
+        }
+        return false;
+    }
+
     private static final String[] PVP_ON = {"cps", "keystrokes", "fps", "armor", "zoom"};
     private static final String[] PVP_OFF = {"coords", "smooth_anim"};
     private static final String[] CLASSIC_ON = {"fps", "coords", "armor", "zoom", "smooth_anim"};
@@ -53,7 +68,7 @@ public final class NovaMode {
         String self = "mode_" + mode;
         String[] on = mode.equals("pvp") ? PVP_ON : mode.equals("perf") ? PERF_ON : CLASSIC_ON;
         String[] off = mode.equals("pvp") ? PVP_OFF : mode.equals("perf") ? PERF_OFF : CLASSIC_OFF;
-        String[] graphics = mode.equals("pvp") ? PVP : mode.equals("perf") ? PERF : CLASSIC;
+        String[] graphics = mode.equals("pvp") ? PVP : mode.equals("perf") ? (perfMaxSelected(modules) ? perfMax() : PERF) : CLASSIC;
         for (Module m : modules.all()) {
             if (has(MODES, m.id) && !m.id.equals(self)) m.setEnabled(false);
             if (has(on, m.id)) m.setEnabled(true);

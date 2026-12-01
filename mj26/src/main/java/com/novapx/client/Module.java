@@ -42,6 +42,12 @@ public abstract class Module {
     }
 
     /** Vuelve a los ajustes y la posición de fábrica. */
+    /** Fila extra en los ajustes (por ejemplo, instalar mods): su título y el texto del botón; null si no hay. */
+    public String actionTitle() { return null; }
+    public String actionLabel() { return null; }
+    /** Se llama al pulsar el botón; «back» abre otra vez los ajustes de este módulo. */
+    public void action(Runnable back) {}
+
     /** Olvida el texto guardado (tras cambiar un ajuste, para que la vista previa cambie al momento). */
     public void refresh() { cachedAt = 0; }
 

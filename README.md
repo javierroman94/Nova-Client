@@ -36,7 +36,7 @@ En todas las versiones, la pantalla de inicio de Nova sustituye a la de Minecraf
 | **Teclas** | W A S D y espacio en pantalla; se iluminan al pulsarlas. |
 | **Armadura** | Tu armadura y el objeto en mano con su durabilidad. |
 | **Modo PvP** | Lo máximo de FPS al momento: gráficos bajos, sin nubes ni sombras, sin balanceo de cámara, con CPS y teclas en pantalla. Apaga el modo Clásico. |
-| **Modo Rendimiento** | Para ordenadores modestos: lo más ligero (distancia 6, gráficos rápidos, sin iluminación suave, nubes, sombras ni mipmaps). Apaga los otros modos. |
+| **Modo Rendimiento** | Para ordenadores modestos: lo más ligero (distancia 6, o 4 en el nivel «Máximo»; gráficos rápidos, sin iluminación suave, nubes, sombras ni mipmaps). Apaga los otros modos. Su engranaje abre **Mods de optimización**. |
 | **Modo Clásico** | Para construir y explorar: gráficos bonitos, nubes, sombras, coordenadas y animaciones suaves. Apaga el modo PvP. |
 | **Pociones** | Efectos activos con su nivel y el tiempo que queda. |
 | **Ping** | Tu latencia con el servidor. |
@@ -46,7 +46,7 @@ En todas las versiones, la pantalla de inicio de Nova sustituye a la de Minecraf
 | **Correr siempre** | Corres al avanzar sin mantener la tecla de correr. |
 | **Animaciones suaves** | El jugador respira, gira el torso al caminar y se inclina al correr (1.16.5 a 1.21.1). |
 
-**Más FPS en ordenadores modestos:** activa el **Modo Rendimiento** y usa Nova Client con **Sodium** y **Lithium** (el perfil Nova del launcher ya los instala). Nova Client además guarda los textos del HUD durante un tick en vez de rehacerlos en cada fotograma.
+**Más FPS en ordenadores modestos:** activa el **Modo Rendimiento** y, sobre todo, instala los **mods de optimización** (engranaje del Modo Rendimiento, o el aviso de la campana): con un clic Nova Client descarga de Modrinth **Sodium, Lithium, FerriteCore, ModernFix, Entity Culling e ImmediatelyFast** para tu versión de Minecraft, comprueba la huella SHA-512 de cada archivo y solo descarga desde `cdn.modrinth.com`. Reinicia el juego al terminar. (El perfil Nova del launcher ya los instala.) Los ajustes de Minecraft por sí solos dan menos que esos mods.
 
 Si tienes **Mod Menu**, Nova Client aparece en la lista de mods con su botón de configuración, que abre el panel de Nova.
 

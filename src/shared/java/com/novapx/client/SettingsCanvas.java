@@ -21,7 +21,7 @@ public final class SettingsCanvas implements Canvas {
 
     @Override
     public void render(Gfx g, int sw, int sh, int mx, int my, Mouse mouse) {
-        int rows = 1 + module.settings().size() + (module.hasHud() ? 1 : 0);
+        int rows = 1 + module.settings().size() + (module.hasHud() ? 1 : 0) + (module.actionLabel() != null ? 1 : 0);
         int W = Math.min(sw - 16, 420);
         boolean preview = module.hasHud() && W >= 360;
         int rowsW = preview ? W - 150 : W;
@@ -90,6 +90,21 @@ public final class SettingsCanvas implements Canvas {
                 Nav.openCanvas(new HudEditor(modules, () -> Nav.openCanvas(new SettingsCanvas(modules, module))));
                 return;
             }
+        }
+
+        if (module.actionLabel() != null) {
+            row(g, x, ry, rowsW, module.actionTitle(), mx, my, "row.action");
+            String lbl = module.actionLabel();
+            NovaUi.Rect b = new NovaUi.Rect(right - g.width(lbl) - 20, ry + 2, g.width(lbl) + 20, 15);
+            float hb = anim("set.action", b.in(mx, my));
+            glass(g, b.x, b.y, b.x2(), b.y2(), hb);
+            icon(g, I_BOLT, b.x + 4, b.y + 3, 1, mix(CYAN, WHITE, hb));
+            g.text(lbl, b.x + 16, b.y + 4, WHITE);
+            if (mouse.clicked && rowHit(x, ry, rowsW, mx, my)) {
+                module.action(() -> Nav.openCanvas(new SettingsCanvas(modules, module)));
+                return;
+            }
+            ry += ROW;
         }
 
         // Vista previa en directo del elemento del HUD.

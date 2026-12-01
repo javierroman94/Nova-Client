@@ -27,8 +27,11 @@ public final class TitleCanvas implements Canvas {
 
     /** Aviso real del estado del cliente (no hay avisos inventados). */
     private static final class Notice {
-        final String[] icon; final String title, body; final int color;
-        Notice(String[] icon, String title, String body, int color) { this.icon = icon; this.title = title; this.body = body; this.color = color; }
+        final String[] icon; final String title, body; final int color; final Runnable action;
+        Notice(String[] icon, String title, String body, int color) { this(icon, title, body, color, null); }
+        Notice(String[] icon, String title, String body, int color, Runnable action) {
+            this.icon = icon; this.title = title; this.body = body; this.color = color; this.action = action;
+        }
     }
 
     /** Zona clicable de este fotograma. */
@@ -90,7 +93,8 @@ public final class TitleCanvas implements Canvas {
             installed = s.anyMatch(p -> p.getFileName().toString().contains("Nova-Pack"));
         } catch (Exception ignored) {}
         if (!FabricLoader.getInstance().isModLoaded("sodium"))
-            out.add(new Notice(I_FPS, "M\u00e1s FPS: instala Sodium", "Modrinth \u00b7 o el perfil Nova del launcher", 0xFFFFB547));
+            out.add(new Notice(I_FPS, "M\u00e1s FPS: instala Sodium y m\u00e1s", "Pulsa aqu\u00ed: se instalan con un clic",
+                    0xFFFFB547, () -> Nav.openCanvas(new OptimizeCanvas(() -> Nav.openCanvas(new TitleCanvas(modules))))));
         if (enabled) out.add(new Notice(I_CUBE, "Texture pack Nova activo", "Menús y bloques con estilo Nova", BLUE));
         else if (installed) out.add(new Notice(I_CUBE, "Texture pack Nova sin activar", "Opciones → Paquetes de recursos", 0xFFFFB547));
         else out.add(new Notice(I_CUBE, "Descarga el texture pack Nova", "Nova-Pack.zip en las releases de GitHub", BLUE));
@@ -155,8 +159,12 @@ public final class TitleCanvas implements Canvas {
         // ---- Clics ----
         if (mouse.clicked) {
             if (noticesOpen) {
-                // Con el panel de avisos abierto, la campana lo cierra y un clic fuera también.
+                // Con el panel de avisos abierto: un aviso con acción la ejecuta; la campana o un clic fuera lo cierran.
                 noticesOpen = false;
+                Rect[] rects = noticeRects(w, bell, notices.size());
+                for (int i = 0; i < rects.length; i++) {
+                    if (rects[i].in(mx, my) && notices.get(i).action != null) { notices.get(i).action.run(); return; }
+                }
             } else {
                 for (Hit hi : hits) if (hi.r.in(mx, my)) { hi.action.run(); return; }
             }
@@ -299,6 +307,15 @@ public final class TitleCanvas implements Canvas {
         round(g, r.x, r.y, r.x2(), r.y2(), alpha(GLASS_HOVER, hv));
         icon(g, ic, r.x + 4, r.y + 4, 1, mix(MUTED, CYAN, hv));
         g.text(label, r.x + 17, r.y + 4, mix(MUTED, WHITE, hv));
+    }
+
+    /** Zona de cada aviso del panel (para saber cuál se pulsa). */
+    private static Rect[] noticeRects(int w, Rect bell, int n) {
+        int pw = Math.min(210, w - 16);
+        int x2 = Math.min(w - 8, bell.x2() + 40), x1 = x2 - pw, y = TOP + 4 + 18;
+        Rect[] r = new Rect[n];
+        for (int i = 0; i < n; i++) r[i] = new Rect(x1 + 4, y + i * 30, pw - 8, 27);
+        return r;
     }
 
     private static void paintNotices(Gfx g, int w, Rect bell, List<Notice> notices) {
