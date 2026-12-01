@@ -33,8 +33,8 @@ public final class OptimizeCanvas implements Canvas {
     public void render(Gfx g, int sw, int sh, int mx, int my, Mouse mouse) {
         java.util.List<Optimizer.Item> items = Optimizer.items();
         int W = Math.min(sw - 16, 420);
-        // Si la pantalla es baja, las filas se acortan (hasta 20) para que quepa todo.
-        int ROW = Math.max(20, Math.min(26, (sh - 12 - HEADER - 16 - FOOTER) / items.size()));
+        // Si la pantalla es baja, las filas se acortan (hasta 16) para que quepa todo.
+        int ROW = Math.max(16, Math.min(26, (sh - 12 - HEADER - 16 - FOOTER) / items.size()));
         boolean compact = ROW < 24;
         int H = Math.min(sh - 12, HEADER + 8 + items.size() * ROW + 8 + FOOTER);
         int x = (sw - W) / 2, y = (sh - H) / 2;
