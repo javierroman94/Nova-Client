@@ -3,11 +3,18 @@
   "id": "nova_client",
   "version": "${version}",
   "name": "Nova Client",
-  "description": "Cliente Nova PX: menú in-game y módulos de HUD (FPS, CPS, teclas, zoom, coordenadas, armadura).",
+  "description": "Cliente PvP de Nova PX: panel de mods, editor del HUD y módulos (FPS, CPS, teclas, armadura, pociones, ping, zoom…). Ligero y compatible con otros mods de Fabric.",
   "authors": ["Nova PX"],
+  "contact": {
+    "homepage": "https://github.com/javierroman94/Nova-Client",
+    "sources": "https://github.com/javierroman94/Nova-Client",
+    "issues": "https://github.com/javierroman94/Nova-Client/issues"
+  },
   "license": "MIT",
+  "icon": "assets/nova_client/icon.png",
   ${mixins}
   "environment": "client",
-  "entrypoints": { "client": ["com.novapx.client.NovaClient"] },
-  "depends": { "fabricloader": ">=0.14.0", "minecraft": "${mc_range}", "java": ">=${java_version}", "${api_id}": "*" }
+  "entrypoints": { "client": ["com.novapx.client.NovaClient"], "modmenu": ["com.novapx.client.NovaModMenu"] },
+  "depends": { "fabricloader": ">=0.14.0", "minecraft": "${mc_range}", "java": ">=${java_version}", "${api_id}": "*" },
+  "suggests": { "sodium": "*", "lithium": "*" }
 }

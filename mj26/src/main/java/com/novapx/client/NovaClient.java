@@ -38,6 +38,7 @@ public class NovaClient implements ClientModInitializer {
             Minecraft client = Minecraft.getInstance();
             if (client.player != null) modules.draw(client, g);
         });
+        NovaTitle.init();
         LOG.info("Nova Client cargado con {} módulos.", modules.all().size());
     }
 }

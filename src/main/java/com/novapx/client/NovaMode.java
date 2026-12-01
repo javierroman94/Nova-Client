@@ -12,7 +12,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Modos de Nova Client: «PvP» (lo máximo de FPS y HUD para pelear) y «Clásico» (construir y jugar tranquilo).
+ * Modos de Nova Client: «PvP» (FPS y HUD para pelear), «Clásico» (construir y jugar tranquilo) y «Rendimiento»
+ * (lo más ligero, para ordenadores modestos).
  * Encender uno apaga el otro, cambia los módulos y ajusta los gráficos al momento.
  * Los gráficos se cambian por options.txt y se recargan, así funciona igual en todas las versiones.
  */
@@ -29,19 +30,49 @@ public final class NovaMode {
     private static final String[] CLASSIC = {
         "renderDistance:12", "simulationDistance:8", "maxFps:144", "particles:0", "biomeBlendRadius:2",
         "entityShadows:true", "bobView:true", "graphicsMode:1", "fancyGraphics:true",
-        "entityDistanceScaling:1.0", "renderClouds:\"true\"", "renderClouds:true"
+        "entityDistanceScaling:1.0", "renderClouds:\"true\"", "renderClouds:true",
+        "ao:2", "ao:true", "mipmapLevels:4"  // devuelve lo que quita el modo Rendimiento
     };
+    // Rendimiento: para ordenadores modestos. Lo más ligero sin cambiar cómo se juega (iluminación suave, mipmaps y
+    // distancia más bajos que en PvP). «ao» va en los dos formatos: primero el viejo (número) y luego el nuevo (sí/no); cada versión se queda con el que entiende.
+    private static final String[] PERF = {
+        "renderDistance:6", "simulationDistance:5", "maxFps:260", "particles:2", "biomeBlendRadius:0",
+        "enableVsync:false", "entityShadows:false", "bobView:false", "graphicsMode:0", "fancyGraphics:false",
+        "ao:0", "ao:false", "mipmapLevels:0", "entityDistanceScaling:0.5", "renderClouds:false", "renderClouds:\"false\""
+    };
+    /** Nivel «Máximo» del modo Rendimiento: igual, pero con distancia de renderizado 4. */
+    private static String[] perfMax() {
+        String[] out = PERF.clone();
+        for (int i = 0; i < out.length; i++) if (out[i].startsWith("renderDistance:")) out[i] = "renderDistance:4";
+        return out;
+    }
+
+    private static boolean perfMaxSelected(ModuleManager modules) {
+        for (Module m : modules.all()) {
+            if (!m.id.equals("mode_perf")) continue;
+            for (Setting s : m.settings()) if (s.id.equals("level") && s instanceof Setting.Choice) return ((Setting.Choice) s).index() == 1;
+        }
+        return false;
+    }
+
     private static final String[] PVP_ON = {"cps", "keystrokes", "fps", "armor", "zoom"};
     private static final String[] PVP_OFF = {"coords", "smooth_anim"};
     private static final String[] CLASSIC_ON = {"fps", "coords", "armor", "zoom", "smooth_anim"};
     private static final String[] CLASSIC_OFF = {"cps", "keystrokes"};
+    private static final String[] PERF_ON = {"fps"};
+    private static final String[] PERF_OFF = {"smooth_anim"};
+    private static final String[] MODES = {"mode_pvp", "mode_classic", "mode_perf"};
 
-    /** Enciende un modo (pvp = true para PvP). Se llama desde el menú. */
-    public static void apply(ModuleManager modules, boolean pvp) {
+    /** Enciende un modo («pvp», «classic» o «perf»): apaga los otros y ajusta módulos y gráficos. Se llama desde el menú. */
+    public static void apply(ModuleManager modules, String mode) {
+        String self = "mode_" + mode;
+        String[] on = mode.equals("pvp") ? PVP_ON : mode.equals("perf") ? PERF_ON : CLASSIC_ON;
+        String[] off = mode.equals("pvp") ? PVP_OFF : mode.equals("perf") ? PERF_OFF : CLASSIC_OFF;
+        String[] graphics = mode.equals("pvp") ? PVP : mode.equals("perf") ? (perfMaxSelected(modules) ? perfMax() : PERF) : CLASSIC;
         for (Module m : modules.all()) {
-            if (m.id.equals(pvp ? "mode_classic" : "mode_pvp")) m.setEnabled(false);
-            if (has(pvp ? PVP_ON : CLASSIC_ON, m.id)) m.setEnabled(true);
-            if (has(pvp ? PVP_OFF : CLASSIC_OFF, m.id)) m.setEnabled(false);
+            if (has(MODES, m.id) && !m.id.equals(self)) m.setEnabled(false);
+            if (has(on, m.id)) m.setEnabled(true);
+            if (has(off, m.id)) m.setEnabled(false);
         }
         Config.save(modules);
         MinecraftClient c = MinecraftClient.getInstance();
@@ -49,7 +80,7 @@ public final class NovaMode {
             c.options.write();
             Path file = FabricLoader.getInstance().getGameDir().resolve("options.txt");
             String text = Files.exists(file) ? new String(Files.readAllBytes(file), StandardCharsets.UTF_8) : "";
-            Files.write(file, merge(text, pvp ? PVP : CLASSIC).getBytes(StandardCharsets.UTF_8));
+            Files.write(file, merge(text, graphics).getBytes(StandardCharsets.UTF_8));
             c.options.load();
             c.options.write();
             if (c.worldRenderer != null) c.worldRenderer.reload();

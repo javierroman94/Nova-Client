@@ -18,6 +18,16 @@ processResources {
 }
 
 sourceSets.main.java.srcDir "src/fam-${project.findProperty('family') ?: 'a'}/java"
+// Interfaz de Nova compartida con el proyecto principal (panel, ajustes, editor del HUD, inicio); habla con Minecraft por Nav.
+sourceSets.main.java.srcDir "../src/shared/java"
+// Botón de configuración en Mod Menu: se compila contra una copia mínima de su API, que no va dentro del .jar.
+sourceSets { modmenuStub { java.srcDir 'src/modmenu-stub/java'; compileClasspath += configurations.compileClasspath } }
+sourceSets.main.compileClasspath += sourceSets.modmenuStub.output
+// Para probar con Mod Menu de verdad: gradle runClient -Pmodmenu_version=18.0.2 (26.1), 20.0.4 (26.2) o 21.0.2 (26.3).
+if (project.hasProperty('modmenu_version')) {
+    repositories { maven { url = 'https://maven.terraformersmc.com/releases/' } }
+    dependencies { localRuntime "com.terraformersmc:modmenu:${project.modmenu_version}" }
+}
 
 tasks.withType(JavaCompile).configureEach { options.release = 25 }
 java { withSourcesJar() }
