@@ -31,4 +31,18 @@ public final class Env {
     public static String userName(MinecraftClient c) { return c.getSession().getUsername(); }
     public static java.util.List<String> resourcePacks(MinecraftClient c) { return c.options.resourcePacks; }
     public static boolean onGround(MinecraftClient c) { return c.player != null && c.player.onGround; }
+
+    /** {nombre, dirección} del servidor al que estás conectado; null si juegas solo. */
+    public static String[] server(MinecraftClient c) {
+        net.minecraft.client.network.ServerInfo i = c.getCurrentServerEntry();
+        if (i == null) return null;
+        return new String[]{i.name == null ? "" : i.name, i.address == null ? "" : i.address};
+    }
+
+    /** Nombre del bioma en el que está el jugador, en el idioma del juego (null si no se sabe). */
+    public static String biome(MinecraftClient c) {
+        if (c.world == null || c.player == null) return null;
+        net.minecraft.util.Identifier id = net.minecraft.util.registry.Registry.BIOME.getId(c.world.getBiome(c.player.getBlockPos()));
+        return id == null ? null : net.minecraft.client.resource.language.I18n.translate(net.minecraft.util.Util.createTranslationKey("biome", id));
+    }
 }

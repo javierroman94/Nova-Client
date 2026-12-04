@@ -50,13 +50,13 @@ public final class Optimizer {
     }
 
     private static final List<Item> ITEMS = Collections.unmodifiableList(java.util.Arrays.asList(
-            new Item("sodium", "Sodium", "Motor de render: muchos más FPS", "sodium", "sodium"),
+            new Item("sodium", "Sodium", "Motor de render más eficiente", "sodium", "sodium"),
             new Item("lithium", "Lithium", "Optimiza la lógica del juego", "lithium", "lithium"),
             new Item("ferrite-core", "FerriteCore", "Menos uso de memoria RAM", "ferritecore", "ferritecore"),
             new Item("modernfix", "ModernFix", "Arranque rápido y menos tirones", "modernfix", "modernfix"),
             new Item("entityculling", "Entity Culling", "No dibuja lo que no se ve", "entityculling", "entityculling"),
             new Item("immediatelyfast", "ImmediatelyFast", "Interfaz y texto más rápidos", "immediatelyfast", "immediatelyfast"),
-            new Item("c2me-fabric", "C2ME", "Mundo más rápido: genera y carga chunks en paralelo", "c2me", "c2me", true),
+            new Item("c2me-fabric", "C2ME", "Genera y carga chunks en paralelo", "c2me", "c2me", true),
             new Item("notenoughcrashes", "Not Enough Crashes", "Si falla un mod, el juego no se cierra", "notenoughcrashes", "notenoughcrashes", true),
             new Item("log-cleaner", "Log Cleaner", "Registros más cortos y limpios", "logcleaner", "logcleaner", true)));
 
@@ -87,7 +87,7 @@ public final class Optimizer {
         return false;
     }
 
-    /** true si falta Sodium (el que más FPS da) y se puede instalar para esta versión. */
+    /** true si falta Sodium (el mod de render más usado) y se puede instalar para esta versión. */
     public static boolean sodiumMissing() { return !FabricLoader.getInstance().isModLoaded("sodium"); }
 
     private static String minecraftVersion() {

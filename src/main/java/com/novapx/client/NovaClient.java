@@ -14,6 +14,8 @@ public class NovaClient implements ClientModInitializer {
     public static ModuleManager modules;
     public static KeyBinding menuKey;
     public static KeyBinding zoomKey;
+    /** Una tecla (sin asignar al principio) por módulo para encenderlo o apagarlo; se cambia en Controles. */
+    private static final java.util.Map<Module, KeyBinding> toggleKeys = new java.util.LinkedHashMap<>();
 
     @Override
     public void onInitializeClient() {
@@ -23,9 +25,20 @@ public class NovaClient implements ClientModInitializer {
         menuKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.nova_client.menu", GLFW.GLFW_KEY_RIGHT_SHIFT));
         zoomKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.nova_client.zoom", GLFW.GLFW_KEY_C));
 
+        for (Module m : modules.all()) {
+            toggleKeys.put(m, KeyBindingHelper.registerKeyBinding(Compat.key("key.nova_client.toggle." + m.id, GLFW.GLFW_KEY_UNKNOWN)));
+        }
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.wasPressed()) {
                 if (client.currentScreen == null) Env.open(client, new NovaMenuScreen(modules));
+            }
+            for (java.util.Map.Entry<Module, KeyBinding> e : toggleKeys.entrySet()) {
+                boolean changed = false;
+                while (e.getValue().wasPressed()) {
+                    if (client.currentScreen == null) { e.getKey().toggle(); changed = true; }
+                }
+                if (changed) Config.save(modules);
             }
             modules.tick(client);
         });

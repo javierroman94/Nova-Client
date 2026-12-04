@@ -52,7 +52,7 @@ public final class OptimizeCanvas implements Canvas {
         icon(g, I_BOLT, x + 30, y + 8, 2, CYAN);
         String title = "§lMods de optimización";
         g.text(title, x + 52, y + 8, WHITE);
-        g.text(fit(g, "Mucho más FPS en ordenadores modestos", W - 80), x + 52, y + 20, DIM);
+        g.text(fit(g, "Mods que reducen la carga del juego", W - 80), x + 52, y + 20, DIM);
         g.fill(x + 1, y + HEADER, x + W - 1, y + HEADER + 1, LINE);
 
         int ry = y + HEADER + 8;

@@ -1,5 +1,23 @@
 {
   "key.nova_client.menu": "Abrir menú Nova",
   "key.nova_client.zoom": "Zoom",
-  "key.categories.nova_client": "Nova Client"
+  "key.categories.nova_client": "Nova Client",
+  "key.nova_client.toggle.mode_pvp": "Nova: alternar Modo PvP",
+  "key.nova_client.toggle.mode_classic": "Nova: alternar Modo Clásico",
+  "key.nova_client.toggle.mode_perf": "Nova: alternar Modo Rendimiento",
+  "key.nova_client.toggle.fps": "Nova: alternar FPS",
+  "key.nova_client.toggle.cps": "Nova: alternar CPS",
+  "key.nova_client.toggle.coords": "Nova: alternar Coordenadas",
+  "key.nova_client.toggle.keystrokes": "Nova: alternar Teclas",
+  "key.nova_client.toggle.armor": "Nova: alternar Armadura",
+  "key.nova_client.toggle.potions": "Nova: alternar Pociones",
+  "key.nova_client.toggle.ping": "Nova: alternar Ping",
+  "key.nova_client.toggle.clock": "Nova: alternar Reloj",
+  "key.nova_client.toggle.memory": "Nova: alternar Memoria",
+  "key.nova_client.toggle.zoom": "Nova: alternar Zoom",
+  "key.nova_client.toggle.autosprint": "Nova: alternar Correr siempre",
+  "key.nova_client.toggle.smooth_anim": "Nova: alternar Animaciones suaves",
+  "key.nova_client.toggle.biome": "Nova: alternar Bioma",
+  "key.nova_client.toggle.server": "Nova: alternar Información del servidor",
+  "key.nova_client.toggle.frametime": "Nova: alternar Tiempos de fotograma"
 }

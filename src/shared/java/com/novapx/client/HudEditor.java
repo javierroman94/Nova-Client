@@ -19,7 +19,8 @@ public final class HudEditor implements Canvas {
     private Module dragging;
     private int offX, offY;
     private final List<int[]> guides = new ArrayList<>(); // {vertical?1:0, posición}
-    private NovaUi.Rect reset, done;
+    private NovaUi.Rect reset, done, saveProfile;
+    private final NovaUi.Rect[] slotRects = new NovaUi.Rect[HudProfiles.SLOTS];
 
     /** «parent» abre la pantalla a la que se vuelve con Esc o «Listo». */
     public HudEditor(ModuleManager modules, Runnable parent) { this.modules = modules; this.parent = parent; }
@@ -40,16 +41,29 @@ public final class HudEditor implements Canvas {
         g.fill(0, sh / 2, sw, sh / 2 + 1, 0x14FFFFFF);
 
         // Barra de arriba: ayuda y botones.
-        int bw = 70, gap = 4, tbW = bw * 2 + gap + 12;
+        int bw = 70, gap = 4, tbW = bw * 2 + gap + 12, tbH = 58;
         int tbX = sw / 2 - tbW / 2, tbY = 6;
-        reset = new NovaUi.Rect(tbX + 6, tbY + 18, bw, 16);
-        done = new NovaUi.Rect(tbX + 6 + bw + gap, tbY + 18, bw, 16);
-        boolean overBar = mx >= tbX && mx < tbX + tbW && my >= tbY && my < tbY + 40;
+        // Fila de perfiles: tres huecos y «Guardar» (guarda la distribución actual en el hueco elegido).
+        int sw3 = 26, saveW = 52, rowW = HudProfiles.SLOTS * (sw3 + gap) + saveW;
+        int rx = sw / 2 - rowW / 2;
+        for (int i = 0; i < HudProfiles.SLOTS; i++) slotRects[i] = new NovaUi.Rect(rx + i * (sw3 + gap), tbY + 18, sw3, 16);
+        saveProfile = new NovaUi.Rect(rx + HudProfiles.SLOTS * (sw3 + gap), tbY + 18, saveW, 16);
+        reset = new NovaUi.Rect(tbX + 6, tbY + 38, bw, 16);
+        done = new NovaUi.Rect(tbX + 6 + bw + gap, tbY + 38, bw, 16);
+        boolean overBar = mx >= tbX && mx < tbX + tbW && my >= tbY && my < tbY + tbH;
 
         List<ModuleManager.Placed> items = modules.layout(g, sw, sh, true);
 
         if (mouse.clicked) {
-            if (reset.in(mx, my)) {
+            int slotHit = -1;
+            for (int i = 0; i < HudProfiles.SLOTS; i++) if (slotRects[i].in(mx, my)) slotHit = i;
+            if (slotHit >= 0) {
+                HudProfiles.select(modules, slotHit);
+                Config.save(modules);
+            } else if (saveProfile.in(mx, my)) {
+                HudProfiles.saveActive(modules);
+                Config.save(modules);
+            } else if (reset.in(mx, my)) {
                 for (Module m : modules.all()) { m.hudX = -1; m.hudY = -1; }
                 Config.save(modules);
             } else if (done.in(mx, my)) {
@@ -111,10 +125,21 @@ public final class HudEditor implements Canvas {
         }
 
         // Barra de herramientas.
-        round(g, tbX, tbY, tbX + tbW, tbY + 40, 0xE6101318);
-        outline(g, tbX, tbY, tbX + tbW, tbY + 40, LINE);
+        round(g, tbX, tbY, tbX + tbW, tbY + tbH, 0xE6101318);
+        outline(g, tbX, tbY, tbX + tbW, tbY + tbH, LINE);
         accentLine(g, tbX + 2, tbY, tbX + tbW - 2, 0.9f);
         textCentered(g, items.isEmpty() ? "No hay elementos activos" : "Arrastra para colocar", sw / 2, tbY + 5, items.isEmpty() ? MUTED : WHITE);
+        for (int i = 0; i < HudProfiles.SLOTS; i++) {
+            NovaUi.Rect r = slotRects[i];
+            boolean act = HudProfiles.active() == i;
+            float hv = anim("hudslot." + i, r.in(mx, my));
+            if (act) roundGrad(g, r.x, r.y, r.x2(), r.y2(), BLUE, CYAN); else glass(g, r.x, r.y, r.x2(), r.y2(), hv);
+            textCentered(g, String.valueOf(i + 1), r.x + r.w / 2, r.y + 4, WHITE);
+            // Punto cian: ese hueco ya tiene un perfil guardado.
+            if (HudProfiles.filled(i) && !act) g.fill(r.x2() - 5, r.y + 3, r.x2() - 3, r.y + 5, CYAN);
+        }
+        glass(g, saveProfile.x, saveProfile.y, saveProfile.x2(), saveProfile.y2(), anim("hudslot.save", saveProfile.in(mx, my)));
+        textCentered(g, "Guardar", saveProfile.x + saveProfile.w / 2, saveProfile.y + 4, WHITE);
         barButton(g, reset, I_RESET, "Reiniciar", false, mx, my);
         barButton(g, done, I_PLAY, "Listo", true, mx, my);
     }

@@ -25,6 +25,7 @@ public final class Config {
             JsonObject mods = root.has("modules") ? root.getAsJsonObject("modules") : new JsonObject();
             JsonObject settings = root.has("settings") ? root.getAsJsonObject("settings") : new JsonObject();
             JsonObject hud = root.has("hud") ? root.getAsJsonObject("hud") : new JsonObject();
+            HudProfiles.load(root);
             for (Module m : modules.all()) {
                 if (mods.has(m.id)) m.setEnabled(mods.get(m.id).getAsBoolean());
                 if (settings.has(m.id)) {
@@ -65,6 +66,7 @@ public final class Config {
             root.add("modules", mods);
             root.add("settings", settings);
             root.add("hud", hud);
+            HudProfiles.save(root);
             Files.write(file(), GSON.toJson(root).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         } catch (Exception e) {
             Nav.warn("No se pudo guardar la configuración de Nova Client: " + e);

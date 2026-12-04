@@ -18,8 +18,10 @@ public final class MenuPainter {
     public static String category = "all";
     public static String query = "";
 
-    private static final String[] TAB_IDS = {"all", "on", "modes", "hud", "util", "visual"};
-    private static final String[] TAB_NAMES = {"Todos", "Activos", "Modos", "HUD", "Utilidad", "Visual"};
+    private static final String[] TAB_IDS = {"all", "on", "modes", "hud", "visual", "camera", "perf", "player", "util"};
+    private static final String[] TAB_NAMES = {"Todos", "Activos", "Modos", "HUD", "Visual", "Cámara", "Rendimiento", "Jugador", "Utilidades"};
+    /** Nombres cortos para cuando las pestañas no caben (pantallas pequeñas). */
+    private static final String[] TAB_SHORT = {"Todos", "Activos", "Modos", "HUD", "Visual", "Cámara", "Rend.", "Jugador", "Útiles"};
 
     private MenuPainter() {}
 
@@ -36,15 +38,23 @@ public final class MenuPainter {
         public int cardW, cardH, shown;
     }
 
+    /** Categoría de cada módulo (la pestaña HUD aparte reúne a todos los que dibujan en pantalla). */
     static String categoryOf(String id) {
         switch (id) {
             case "mode_pvp": case "mode_classic": case "mode_perf": return "modes";
-            case "fps": case "cps": case "coords": case "keystrokes": case "armor":
-            case "potions": case "ping": case "clock": case "memory": return "hud";
-            case "zoom": case "autosprint": return "util";
-            case "smooth_anim": return "visual";
+            case "armor": case "potions": case "keystrokes": case "smooth_anim": return "visual";
+            case "zoom": return "camera";
+            case "fps": case "frametime": case "memory": return "perf";
+            case "autosprint": case "coords": case "cps": case "biome": return "player";
+            case "clock": case "ping": case "server": return "util";
             default: return "other";
         }
+    }
+
+    /** true si el módulo aparece en esa pestaña. */
+    static boolean inTab(Module m, String tab) {
+        if (tab.equals("hud")) return m.hasHud();
+        return categoryOf(m.id).equals(tab);
     }
 
     private static String plain(String s) {
@@ -57,7 +67,7 @@ public final class MenuPainter {
     /** true si el módulo pasa la pestaña y la búsqueda actuales. */
     public static boolean matches(Module m) {
         if (category.equals("on") && !m.isEnabled()) return false;
-        if (!category.equals("all") && !category.equals("on") && !categoryOf(m.id).equals(category)) return false;
+        if (!category.equals("all") && !category.equals("on") && !inTab(m, category)) return false;
         String q = plain(query.trim());
         return q.isEmpty() || plain(m.name).contains(q) || plain(m.description).contains(q);
     }
@@ -75,14 +85,33 @@ public final class MenuPainter {
 
         // Pestañas: solo las categorías que tienen algún módulo en esta versión.
         int tx = x + 10, ty = y + 32;
+        // Si las pestañas no caben junto al buscador (pantallas pequeñas), primero se acorta el relleno y, si aún no caben,
+        // se usan nombres cortos.
+        String[] names = TAB_NAMES;
+        int pad = 12;
+        for (int attempt = 0; attempt < 2; attempt++) {
+            boolean fits = false;
+            for (pad = 12; pad >= 4; pad -= 2) {
+                int total = 0;
+                for (int i = 0; i < TAB_IDS.length; i++) {
+                    boolean any = TAB_IDS[i].equals("all") || TAB_IDS[i].equals("on");
+                    for (Module m : all) if (inTab(m, TAB_IDS[i])) any = true;
+                    if (any) total += textWidth.applyAsInt(names[i]) + pad + 2;
+                }
+                if (10 + total + 6 <= W - 10 - 70) { fits = true; break; }
+            }
+            if (fits) break;
+            names = TAB_SHORT;
+            pad = 4;
+        }
         for (int i = 0; i < TAB_IDS.length; i++) {
             String id = TAB_IDS[i];
             boolean any = id.equals("all") || id.equals("on");
-            for (Module m : all) if (categoryOf(m.id).equals(id)) any = true;
+            for (Module m : all) if (inTab(m, id)) any = true;
             if (!any) continue;
-            int w = textWidth.applyAsInt(TAB_NAMES[i]) + 12;
+            int w = textWidth.applyAsInt(names[i]) + pad;
             L.tabIds.add(id);
-            L.tabNames.add(TAB_NAMES[i]);
+            L.tabNames.add(names[i]);
             L.tabs.add(new Rect(tx, ty, w, 15));
             tx += w + 2;
         }
@@ -90,16 +119,21 @@ public final class MenuPainter {
         int searchW = Math.max(60, Math.min(130, x + W - 10 - (tx + 6)));
         L.search = new Rect(x + W - 10 - searchW, ty, searchW, 15);
 
-        // Cuadrícula: 3, 4 o 5 columnas, las que dejen las tarjetas más cómodas; el tamaño no cambia al filtrar.
+        // Cuadrícula: de 3 a 6 columnas, las que dejen las tarjetas más cómodas; el tamaño no cambia al filtrar.
         int gx = x + 10, gy = y + 54, gw = W - 20, gh = H - 54 - 20;
         int n = Math.max(1, all.size());
         int gap = 6, cols = 3;
-        float best = -1;
-        for (int c = 3; c <= 5; c++) {
+        float best = -1e9f;
+        boolean anyFits = false;
+        for (int c = 3; c <= 6; c++) {
             int r = (n + c - 1) / c;
+            boolean fits = r * 28 + (r - 1) * gap <= gh; // las tarjetas no bajan de 28 de alto
+            if (anyFits && !fits) continue;
             int ch = Math.min(64, (gh - (r - 1) * gap) / r), cw = (gw - (c - 1) * gap) / c;
             float score = Math.min(ch, cw / 2.4f) - (r * c - n) * 0.5f; // poca penalización por huecos vacíos
-            if (score > best) { best = score; cols = c; }
+            if (cw < 96) score -= (96 - cw) * 0.3f; // que los nombres se lean enteros
+            if ((fits && !anyFits) || score > best) { best = score; cols = c; }
+            if (fits) anyFits = true;
         }
         int rows = (n + cols - 1) / cols;
         L.cardW = (gw - (cols - 1) * gap) / cols;
@@ -210,6 +244,27 @@ public final class MenuPainter {
     /** Nombre sin el símbolo inicial (la tarjeta ya lleva su icono). */
     private static String cardName(Module m) { return m.name.replaceFirst("^[^\\p{L}\\p{N}]+\\s*", ""); }
 
+    /** Nombre del módulo que cabe en la tarjeta: el completo si hay sitio y, si no, uno corto. */
+    private static String fitName(Gfx g, Module m, int room) {
+        String full = cardName(m);
+        if (g.width(full) <= room) return full;
+        String sh;
+        switch (m.id) {
+            case "mode_pvp": sh = "PvP"; break;
+            case "mode_classic": sh = "Clásico"; break;
+            case "mode_perf": sh = "Rendim."; break;
+            case "coords": sh = "Coords"; break;
+            case "frametime": sh = "Tiempos"; break;
+            case "server": sh = "Servidor"; break;
+            case "autosprint": sh = "Sprint"; break;
+            case "smooth_anim": sh = "Anim."; break;
+            case "keystrokes": sh = "Teclas"; break;
+            case "zoom": sh = "Zoom"; break;
+            default: sh = full;
+        }
+        return fit(g, sh, room);
+    }
+
     private static void iconButton(Gfx g, Rect r, String[] ic, String key, int mx, int my) {
         float hv = anim(key, r.in(mx, my));
         round(g, r.x, r.y, r.x2(), r.y2(), alpha(GLASS_HOVER, hv));
@@ -245,15 +300,18 @@ public final class MenuPainter {
         int cx = (x1 + x2) / 2;
         int ic = mix(mix(DIM, CYAN, on), WHITE, hv * 0.35f);
         int nameColor = mix(MUTED, WHITE, Math.max(on, hv));
-        int room = x2 - x1 - 8 - (hasSettings(m) ? 28 : 0); // deja sitio al engranaje a ambos lados para que el nombre siga centrado
+        // Con el icono arriba, el nombre va debajo del engranaje y puede usar todo el ancho; en una sola línea se deja sitio a ambos lados.
+        int room = x2 - x1 - 8 - (!iconAbove && hasSettings(m) ? 28 : 0);
         if (iconAbove) {
             int total = 9 * px + 4 + 8;
             int ty = areaTop + Math.max(0, (areaBot - areaTop - total) / 2);
             icon(g, moduleIcon(m.id), cx - 9 * px / 2, ty, px, ic);
-            textCentered(g, fit(g, cardName(m), room), cx, ty + 9 * px + 4, nameColor);
+            textCentered(g, fitName(g, m, room), cx, ty + 9 * px + 4, nameColor);
         } else {
-            String name = fit(g, cardName(m), room - 13);
-            int lw = 13 + g.width(name), lx = cx - lw / 2;
+            // Una sola línea: icono y nombre a la izquierda (el engranaje va a la derecha) o centrados si no hay engranaje.
+            boolean gear = hasSettings(m);
+            String name = fitName(g, m, x2 - x1 - 8 - 13 - (gear ? 14 : 0));
+            int lw = 13 + g.width(name), lx = gear ? x1 + 5 : cx - lw / 2;
             int ty = areaTop + Math.max(0, (areaBot - areaTop - 9) / 2);
             icon(g, moduleIcon(m.id), lx, ty, 1, ic);
             g.text(name, lx + 13, ty + 1, nameColor);

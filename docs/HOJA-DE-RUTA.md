@@ -1,0 +1,26 @@
+# Nova Client: hoja de ruta
+
+Estado a diciembre de 2026 (versión 0.8.0 publicada). Cada etapa se hace en su rama, con PR y pruebas; las versiones y
+releases las publica el dueño.
+
+## Hecho en la etapa 1 (menú y HUD) y la etapa 2 (rendimiento)
+
+- **Menú:** pestañas Todos, Activos, Modos, HUD, Visual, Cámara, Rendimiento, Jugador y Utilidades. La pestaña HUD reúne a todos los módulos que dibujan en pantalla; las demás agrupan por tema. Si las pestañas no caben, se usan nombres cortos. La cuadrícula elige de 3 a 6 columnas para que las tarjetas quepan y los nombres se lean.
+- **Teclas por módulo:** cada módulo tiene su tecla de encendido en *Controles → Nova Client* (sin asignar al principio). Se guardan con las opciones de Minecraft.
+- **Perfiles de HUD:** tres huecos en el editor; guardan qué elementos están encendidos y su posición (`hudProfiles` en `config/nova-client.json`).
+- **Módulos nuevos:** Bioma, Información del servidor (la dirección es opcional y está apagada por defecto) y Tiempos de fotograma (media y «1 % bajo»).
+- **Instalador de optimización:** suma C2ME, Not Enough Crashes y Log Cleaner (solo versiones estables). Los textos ya no prometen cifras de FPS.
+
+## Pendiente
+
+| Tema | Qué falta | Nota |
+|---|---|---|
+| Tamaño de elementos del HUD | Escalar cada elemento | Requiere añadir escala al dibujo en cada familia de versiones (`Gfx`); la API cambia mucho entre 1.15 y 26.x. Hay que probarlo en cada una. |
+| Colores del HUD | Ya hay color de texto y fondo por módulo | Falta un selector de color libre. |
+| Pestañas con muchos módulos | Desplazamiento con la rueda | Hoy caben unos 20 módulos; al crecer hará falta. |
+| Iconos | Los módulos nuevos usan el icono genérico | Dibujar iconos propios. |
+| Cosméticos | Solo diseño | Necesita un servidor de cuentas y de distribución. No se construye sin él ni se simula una tienda. |
+| Rendimiento | Diagnóstico de overlays, mediciones reproducibles | Los overlays se detectan mejor en el launcher; las mediciones necesitan un equipo real con GPU. |
+| Launcher | Pasar el perfil al juego, mostrar errores de instalación | Cambio aparte, en el repositorio del launcher. |
+| Compatibilidad | Probar en ejecución cada versión | Las 36 compilan en CI; solo se ha arrancado el juego en unas pocas. No se anuncia compatibilidad sin esa prueba. |
+| Forge y 1.8.9 | No existen | Serían proyectos aparte por versión. |
