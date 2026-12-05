@@ -34,8 +34,8 @@ public final class Nav {
     public static void singleplayer() { mc().setScreen(new SelectWorldScreen(mc().currentScreen)); }
     public static void multiplayer() { mc().setScreen(new net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen(mc().currentScreen)); }
     public static void skin() { mc().setScreen(new SkinOptionsScreen(mc().currentScreen)); }
-    public static void vanillaTitle() { mc().setScreen(new net.minecraft.client.gui.screen.TitleScreen()); }
-    public static void titleFailed(Throwable t) { NovaClient.LOG.warn("No se pudo abrir la pantalla de inicio de Nova", t); vanillaTitle(); }
+    public static void vanillaTitle() { NovaTitle.showVanilla(mc()); }
+    public static void titleFailed(Throwable t) { NovaTitle.fallback(mc(), t); }
     public static void quit() { mc().scheduleStop(); }
 
     public static String userName() {

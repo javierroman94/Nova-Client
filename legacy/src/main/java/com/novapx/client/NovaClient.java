@@ -25,6 +25,7 @@ public class NovaClient implements ClientModInitializer {
         boolean down = org.lwjgl.input.Keyboard.isKeyDown(org.lwjgl.input.Keyboard.KEY_RSHIFT);
         if (down && !menuWasDown && client.currentScreen == null && client.world != null) client.setScreen(new NovaMenuScreen(modules));
         menuWasDown = down;
+        NovaTitle.tick(client);
         modules.tick(client);
     }
 }
