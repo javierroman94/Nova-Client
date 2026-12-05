@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "com.novapx.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["BrandMixin", "TitleMixin"],
+  "client": ["BrandMixin", "TitleMixin", "SplashLogoMixin", "SplashColorMixin"],
   "injectors": { "defaultRequire": 0 }
 }

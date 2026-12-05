@@ -2,12 +2,25 @@
 """Genera el logo de arranque de Nova Client (512x512).
 
 Minecraft dibuja ese archivo en dos mitades: la de arriba es la parte izquierda del logo y la de abajo, la derecha.
-Uso: python3 tools/make_splash.py <fuente.ttf> <salida.png>
+Uso: python3 tools/make_splash.py <fuente.ttf> <salida.png> [claro]
+
+Con «claro» genera la versión para 1.15.2 (256x256, texto oscuro, porque allí el fondo es blanco).
 """
 import sys
 from PIL import Image, ImageDraw, ImageFont
 
 font_path, out = sys.argv[1], sys.argv[2]
+claro = len(sys.argv) > 3 and sys.argv[3] == 'claro'
+
+if claro:
+    img = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(img)
+    f = ImageFont.truetype(font_path, 70)
+    b = dd.textbbox((0, 0), 'NOVA', font=f)
+    dd.text(((256 - (b[2] - b[0])) // 2 - b[0], 96 - b[1]), 'NOVA', font=f, fill=(7, 11, 20, 255))
+    dd.rectangle((78, 160, 178, 164), fill=(0, 190, 230, 255))
+    img.save(out)
+    sys.exit(0)
 W, H = 1024, 256  # lienzo del logo completo; se corta por la mitad
 canvas = Image.new('RGBA', (W, H), (0, 0, 0, 0))
 d = ImageDraw.Draw(canvas)
