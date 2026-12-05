@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "nova_client",
+  "version": "${version}",
+  "name": "Nova Client",
+  "description": "Cliente PvP de Nova PX para Minecraft 1.8.9 (Legacy Fabric).",
+  "authors": ["Nova PX"],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": ["nova_client.mixins.json"],
+  "entrypoints": { "client": ["com.novapx.client.NovaClient"] },
+  "depends": { "fabricloader": ">=0.15.0", "minecraft": "1.8.9" }
+}
