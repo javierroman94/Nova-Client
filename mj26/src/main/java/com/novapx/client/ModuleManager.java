@@ -2,15 +2,18 @@ package com.novapx.client;
 
 import com.novapx.client.modules.ArmorModule;
 import com.novapx.client.modules.AutoSprintModule;
+import com.novapx.client.modules.BiomeModule;
 import com.novapx.client.modules.ClockModule;
 import com.novapx.client.modules.CoordsModule;
 import com.novapx.client.modules.CpsModule;
 import com.novapx.client.modules.FpsModule;
+import com.novapx.client.modules.FrameTimeModule;
 import com.novapx.client.modules.KeystrokesModule;
 import com.novapx.client.modules.MemoryModule;
 import com.novapx.client.modules.ModeModule;
 import com.novapx.client.modules.PingModule;
 import com.novapx.client.modules.PotionsModule;
+import com.novapx.client.modules.ServerInfoModule;
 import com.novapx.client.modules.ZoomModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -36,6 +39,9 @@ public final class ModuleManager {
         modules.add(new PingModule());
         modules.add(new ClockModule());
         modules.add(new MemoryModule());
+        modules.add(new FrameTimeModule());
+        modules.add(new BiomeModule());
+        modules.add(new ServerInfoModule());
         modules.add(new ZoomModule());
         modules.add(new AutoSprintModule());
         // Para añadir un módulo nuevo: crea la clase en modules/ y regístrala aquí.
@@ -87,6 +93,7 @@ public final class ModuleManager {
 
     /** Dibuja el HUD (no mientras está abierto el editor del HUD, que lo dibuja él mismo). */
     public void draw(Minecraft client, GuiGraphicsExtractor g) {
+        FrameStats.mark();
         if (Compat.guiHidden(client) || client.getDebugOverlay().showDebugScreen() || Nav.canvasOpen(HudEditor.class)) return;
         Gfx ctx = new Gfx(g);
         int sw = client.getWindow().getGuiScaledWidth(), sh = client.getWindow().getGuiScaledHeight();

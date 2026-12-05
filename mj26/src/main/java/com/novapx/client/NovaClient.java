@@ -18,6 +18,8 @@ public class NovaClient implements ClientModInitializer {
     public static ModuleManager modules;
     public static KeyMapping menuKey;
     public static KeyMapping zoomKey;
+    /** Una tecla (sin asignar al principio) por módulo para encenderlo o apagarlo; se cambia en Controles. */
+    private static final java.util.Map<Module, KeyMapping> toggleKeys = new java.util.LinkedHashMap<>();
 
     public static boolean screenOpen(Minecraft c) { return Compat.screen(c) != null; }
 
@@ -28,9 +30,19 @@ public class NovaClient implements ClientModInitializer {
         KeyMapping.Category cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(ID, "main"));
         menuKey = KeyMappingHelper.registerKeyMapping(Compat.key("key.nova_client.menu", InputConstants.KEY_RSHIFT, cat));
         zoomKey = KeyMappingHelper.registerKeyMapping(Compat.key("key.nova_client.zoom", InputConstants.KEY_C, cat));
+        for (Module m : modules.all()) {
+            toggleKeys.put(m, KeyMappingHelper.registerKeyMapping(Compat.key("key.nova_client.toggle." + m.id, -1, cat)));
+        }
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) {
                 if (Compat.screen(client) == null) Compat.open(client, new NovaMenuScreen(modules));
+            }
+            for (java.util.Map.Entry<Module, KeyMapping> e : toggleKeys.entrySet()) {
+                boolean changed = false;
+                while (e.getValue().consumeClick()) {
+                    if (Compat.screen(client) == null) { e.getKey().toggle(); changed = true; }
+                }
+                if (changed) Config.save(modules);
             }
             modules.tick(client);
         });

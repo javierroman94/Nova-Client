@@ -24,9 +24,11 @@ Abre el menú con **Shift derecho** y activa o desactiva cada módulo. Tu elecci
 
 Cada mod con opciones tiene un **engranaje** en su tarjeta: formato del FPS, color del texto, fondo (Oscuro, Nova o sin fondo), barra espaciadora de las teclas, durabilidad en número o porcentaje, nivel de zoom… con vista previa en directo. Con **Editar HUD** arrastras cada elemento (FPS, CPS, coordenadas, teclas, armadura) a donde quieras; se pega a los bordes, al centro y a los demás elementos, y se mantiene en su sitio aunque cambies el tamaño de la ventana. **Reiniciar** lo devuelve todo arriba a la izquierda.
 
-El menú es un panel de mods con pestañas (Todos, Activos, Modos, HUD, Utilidad, Visual), buscador y tarjetas **ACTIVADO / DESACTIVADO**.
+El menú es un panel de mods con pestañas (Todos, Activos, Modos, HUD, Visual, Cámara, Rendimiento, Jugador y Utilidades), buscador y tarjetas **ACTIVADO / DESACTIVADO**. Cada módulo se puede encender o apagar con una tecla propia: están en *Opciones → Controles → Nova Client* (sin asignar al principio).
 
-En todas las versiones, la pantalla de inicio de Nova sustituye a la de Minecraft: botón **JUGAR**, versión de Minecraft, perfil (modo PvP o Clásico), tu cuenta el **evento de Nova PX** en curso o el próximo (con cuenta atrás; se entra desde el Nova PX Event Launcher) y una campana con avisos: evento, **versión nueva de Nova Client**, si falta **Sodium** (más FPS) y el estado del texture pack Nova. **Menú de Minecraft** abre la pantalla original.
+En **Editar HUD** hay tres **perfiles**: elige un hueco (1, 2 o 3) y pulsa **Guardar** para guardar qué elementos están encendidos y dónde está cada uno; al pulsar un hueco con perfil, se aplica. Sirve, por ejemplo, para una distribución al jugar y otra al grabar.
+
+En todas las versiones, la pantalla de inicio de Nova sustituye a la de Minecraft: botón **JUGAR**, versión de Minecraft, perfil (modo PvP o Clásico), tu cuenta el **evento de Nova PX** en curso o el próximo (con cuenta atrás; se entra desde el Nova PX Event Launcher) y una campana con avisos: evento, **versión nueva de Nova Client**, si falta **Sodium** y el estado del texture pack Nova. **Menú de Minecraft** abre la pantalla original.
 
 | Módulo | Qué hace |
 |---|---|
@@ -38,6 +40,9 @@ En todas las versiones, la pantalla de inicio de Nova sustituye a la de Minecraf
 | **Modo PvP** | Lo máximo de FPS al momento: gráficos bajos, sin nubes ni sombras, sin balanceo de cámara, con CPS y teclas en pantalla. Apaga el modo Clásico. |
 | **Modo Rendimiento** | Para ordenadores modestos: lo más ligero (distancia 6, o 4 en el nivel «Máximo»; gráficos rápidos, sin iluminación suave, nubes, sombras ni mipmaps). Apaga los otros modos. Su engranaje abre **Mods de optimización**. |
 | **Modo Clásico** | Para construir y explorar: gráficos bonitos, nubes, sombras, coordenadas y animaciones suaves. Apaga el modo PvP. |
+| **Tiempos de fotograma** | Milisegundos por fotograma y el «1 % bajo» (los FPS del 1 % de fotogramas más lentos, que es lo que se nota como tirones). Sirve para medir antes y después de optimizar. |
+| **Bioma** | El bioma en el que estás, con su nombre en el idioma del juego. |
+| **Información del servidor** | «Un jugador» o «Multijugador». La dirección o el nombre del servidor son opcionales (apagados por defecto para no enseñarlos en directos). |
 | **Pociones** | Efectos activos con su nivel y el tiempo que queda. |
 | **Ping** | Tu latencia con el servidor. |
 | **Reloj** | La hora de tu ordenador (24 o 12 horas). |
@@ -46,7 +51,7 @@ En todas las versiones, la pantalla de inicio de Nova sustituye a la de Minecraf
 | **Correr siempre** | Corres al avanzar sin mantener la tecla de correr. |
 | **Animaciones suaves** | El jugador respira, gira el torso al caminar y se inclina al correr (1.16.5 a 1.21.1). |
 
-**Más FPS en ordenadores modestos:** activa el **Modo Rendimiento** y, sobre todo, instala los **mods de optimización** (engranaje del Modo Rendimiento, o el aviso de la campana): con un clic Nova Client descarga de Modrinth **Sodium, Lithium, FerriteCore, ModernFix, Entity Culling, ImmediatelyFast, C2ME** (mundo más rápido, genera y carga chunks en paralelo), **Not Enough Crashes** (si falla un mod, el juego no se cierra) y **Log Cleaner** para tu versión de Minecraft, comprueba la huella SHA-512 de cada archivo y solo descarga desde `cdn.modrinth.com`. Reinicia el juego al terminar. (El perfil Nova del launcher ya los instala.) Los ajustes de Minecraft por sí solos dan menos que esos mods.
+**Menos carga en ordenadores modestos:** activa el **Modo Rendimiento** y, sobre todo, instala los **mods de optimización** (engranaje del Modo Rendimiento, o el aviso de la campana): con un clic Nova Client descarga de Modrinth **Sodium, Lithium, FerriteCore, ModernFix, Entity Culling, ImmediatelyFast, C2ME** (genera y carga chunks en paralelo), **Not Enough Crashes** (si falla un mod, el juego no se cierra) y **Log Cleaner** para tu versión de Minecraft, comprueba la huella SHA-512 de cada archivo y solo descarga desde `cdn.modrinth.com`. Reinicia el juego al terminar. (El perfil Nova del launcher ya los instala.) Nova Client no promete una cifra de FPS: depende del equipo. Mídelo tú con el módulo **Tiempos de fotograma** (milisegundos y «1 % bajo») antes y después de instalar los mods.
 
 Si tienes **Mod Menu**, Nova Client aparece en la lista de mods con su botón de configuración, que abre el panel de Nova.
 
@@ -77,42 +82,42 @@ Si usas el Nova PX Event Launcher, crea un perfil **Nova** y el launcher instala
 
 | Minecraft | Java | Archivo |
 |---|---|---|
-| 1.15.2 | Java 8 | `nova-client-0.8.0+mc1.15.2.jar` |
-| 1.16.5 | Java 8 | `nova-client-0.8.0+mc1.16.5.jar` |
-| 1.17 | Java 16 | `nova-client-0.8.0+mc1.17.jar` |
-| 1.17.1 | Java 16 | `nova-client-0.8.0+mc1.17.1.jar` |
-| 1.18 | Java 17 | `nova-client-0.8.0+mc1.18.jar` |
-| 1.18.1 | Java 17 | `nova-client-0.8.0+mc1.18.1.jar` |
-| 1.18.2 | Java 17 | `nova-client-0.8.0+mc1.18.2.jar` |
-| 1.19 | Java 17 | `nova-client-0.8.0+mc1.19.jar` |
-| 1.19.1 | Java 17 | `nova-client-0.8.0+mc1.19.1.jar` |
-| 1.19.2 | Java 17 | `nova-client-0.8.0+mc1.19.2.jar` |
-| 1.19.3 | Java 17 | `nova-client-0.8.0+mc1.19.3.jar` |
-| 1.19.4 | Java 17 | `nova-client-0.8.0+mc1.19.4.jar` |
-| 1.20 | Java 17 | `nova-client-0.8.0+mc1.20.jar` |
-| 1.20.1 | Java 17 | `nova-client-0.8.0+mc1.20.1.jar` |
-| 1.20.2 | Java 17 | `nova-client-0.8.0+mc1.20.2.jar` |
-| 1.20.3 | Java 17 | `nova-client-0.8.0+mc1.20.3.jar` |
-| 1.20.4 | Java 17 | `nova-client-0.8.0+mc1.20.4.jar` |
-| 1.20.5 | Java 21 | `nova-client-0.8.0+mc1.20.5.jar` |
-| 1.20.6 | Java 21 | `nova-client-0.8.0+mc1.20.6.jar` |
-| 1.21 | Java 21 | `nova-client-0.8.0+mc1.21.jar` |
-| 1.21.1 | Java 21 | `nova-client-0.8.0+mc1.21.1.jar` |
-| 1.21.2 | Java 21 | `nova-client-0.8.0+mc1.21.2.jar` |
-| 1.21.3 | Java 21 | `nova-client-0.8.0+mc1.21.3.jar` |
-| 1.21.4 | Java 21 | `nova-client-0.8.0+mc1.21.4.jar` |
-| 1.21.5 | Java 21 | `nova-client-0.8.0+mc1.21.5.jar` |
-| 1.21.6 | Java 21 | `nova-client-0.8.0+mc1.21.6.jar` |
-| 1.21.7 | Java 21 | `nova-client-0.8.0+mc1.21.7.jar` |
-| 1.21.8 | Java 21 | `nova-client-0.8.0+mc1.21.8.jar` |
-| 1.21.9 | Java 21 | `nova-client-0.8.0+mc1.21.9.jar` |
-| 1.21.10 | Java 21 | `nova-client-0.8.0+mc1.21.10.jar` |
-| 1.21.11 | Java 21 | `nova-client-0.8.0+mc1.21.11.jar` |
-| 26.1 | Java 25 | `nova-client-0.8.0+mc26.1.jar` |
-| 26.1.1 | Java 25 | `nova-client-0.8.0+mc26.1.1.jar` |
-| 26.1.2 | Java 25 | `nova-client-0.8.0+mc26.1.2.jar` |
-| 26.2 | Java 25 | `nova-client-0.8.0+mc26.2.jar` |
-| 26.3 | Java 25 | `nova-client-0.8.0+mc26.3.jar` |
+| 1.15.2 | Java 8 | `nova-client-0.9.0+mc1.15.2.jar` |
+| 1.16.5 | Java 8 | `nova-client-0.9.0+mc1.16.5.jar` |
+| 1.17 | Java 16 | `nova-client-0.9.0+mc1.17.jar` |
+| 1.17.1 | Java 16 | `nova-client-0.9.0+mc1.17.1.jar` |
+| 1.18 | Java 17 | `nova-client-0.9.0+mc1.18.jar` |
+| 1.18.1 | Java 17 | `nova-client-0.9.0+mc1.18.1.jar` |
+| 1.18.2 | Java 17 | `nova-client-0.9.0+mc1.18.2.jar` |
+| 1.19 | Java 17 | `nova-client-0.9.0+mc1.19.jar` |
+| 1.19.1 | Java 17 | `nova-client-0.9.0+mc1.19.1.jar` |
+| 1.19.2 | Java 17 | `nova-client-0.9.0+mc1.19.2.jar` |
+| 1.19.3 | Java 17 | `nova-client-0.9.0+mc1.19.3.jar` |
+| 1.19.4 | Java 17 | `nova-client-0.9.0+mc1.19.4.jar` |
+| 1.20 | Java 17 | `nova-client-0.9.0+mc1.20.jar` |
+| 1.20.1 | Java 17 | `nova-client-0.9.0+mc1.20.1.jar` |
+| 1.20.2 | Java 17 | `nova-client-0.9.0+mc1.20.2.jar` |
+| 1.20.3 | Java 17 | `nova-client-0.9.0+mc1.20.3.jar` |
+| 1.20.4 | Java 17 | `nova-client-0.9.0+mc1.20.4.jar` |
+| 1.20.5 | Java 21 | `nova-client-0.9.0+mc1.20.5.jar` |
+| 1.20.6 | Java 21 | `nova-client-0.9.0+mc1.20.6.jar` |
+| 1.21 | Java 21 | `nova-client-0.9.0+mc1.21.jar` |
+| 1.21.1 | Java 21 | `nova-client-0.9.0+mc1.21.1.jar` |
+| 1.21.2 | Java 21 | `nova-client-0.9.0+mc1.21.2.jar` |
+| 1.21.3 | Java 21 | `nova-client-0.9.0+mc1.21.3.jar` |
+| 1.21.4 | Java 21 | `nova-client-0.9.0+mc1.21.4.jar` |
+| 1.21.5 | Java 21 | `nova-client-0.9.0+mc1.21.5.jar` |
+| 1.21.6 | Java 21 | `nova-client-0.9.0+mc1.21.6.jar` |
+| 1.21.7 | Java 21 | `nova-client-0.9.0+mc1.21.7.jar` |
+| 1.21.8 | Java 21 | `nova-client-0.9.0+mc1.21.8.jar` |
+| 1.21.9 | Java 21 | `nova-client-0.9.0+mc1.21.9.jar` |
+| 1.21.10 | Java 21 | `nova-client-0.9.0+mc1.21.10.jar` |
+| 1.21.11 | Java 21 | `nova-client-0.9.0+mc1.21.11.jar` |
+| 26.1 | Java 25 | `nova-client-0.9.0+mc26.1.jar` |
+| 26.1.1 | Java 25 | `nova-client-0.9.0+mc26.1.1.jar` |
+| 26.1.2 | Java 25 | `nova-client-0.9.0+mc26.1.2.jar` |
+| 26.2 | Java 25 | `nova-client-0.9.0+mc26.2.jar` |
+| 26.3 | Java 25 | `nova-client-0.9.0+mc26.3.jar` |
 
 Cada versión se compila por separado en GitHub Actions (pestaña *Actions*) y al subir una etiqueta `vX.Y.Z` se publican todos los `.jar` en una sola release.
 
