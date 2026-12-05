@@ -21,6 +21,8 @@ releases las publica el dueño.
 | Iconos | Los módulos nuevos usan el icono genérico | Dibujar iconos propios. |
 | Cosméticos | Solo diseño | Necesita un servidor de cuentas y de distribución. No se construye sin él ni se simula una tienda. |
 | Rendimiento | Diagnóstico de overlays, mediciones reproducibles | Los overlays se detectan mejor en el launcher; las mediciones necesitan un equipo real con GPU. |
-| Launcher | Pasar el perfil al juego, mostrar errores de instalación | Cambio aparte, en el repositorio del launcher. |
+| Launcher | Hecho en el repositorio del launcher | El perfil llega por `config/nova-client.json` y los errores de instalación se muestran. |
 | Compatibilidad | Probar en ejecución cada versión | Las 36 compilan en CI; solo se ha arrancado el juego en unas pocas. No se anuncia compatibilidad sin esa prueba. |
-| Forge y 1.8.9 | No existen | Serían proyectos aparte por versión. |
+| Logo de arranque | Nova reemplaza al de Mojang solo en 1.17 a 1.21.1 | Se probó en pantalla en 1.21.1. Faltan 1.15.2, 1.16.5, 1.21.2 a 1.21.11 y 26.x (el juego cambia la clase o la carga de la textura). `tools/make_splash.py` genera la imagen. |
+| 1.7.10, 1.8.9, 1.12.2 y otras anteriores a 1.14 | No existen | Fabric oficial empieza en 1.14; para 1.7 a 1.13 existe Legacy Fabric. Cada una es una familia nueva (menú, HUD y teclas se reescriben) y además hay que adaptar el launcher. Orden propuesto: 1.8.9, 1.12.2, 1.7.10. |
+| Forge | No existe | Proyecto aparte. |
