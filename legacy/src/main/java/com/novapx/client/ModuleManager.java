@@ -1,10 +1,13 @@
 package com.novapx.client;
 
+import com.novapx.client.modules.ArmorModule;
 import com.novapx.client.modules.ClockModule;
 import com.novapx.client.modules.CoordsModule;
 import com.novapx.client.modules.CpsModule;
 import com.novapx.client.modules.FpsModule;
+import com.novapx.client.modules.KeystrokesModule;
 import com.novapx.client.modules.MemoryModule;
+import com.novapx.client.modules.PotionsModule;
 import net.minecraft.client.MinecraftClient;
 
 import java.util.ArrayList;
@@ -19,6 +22,9 @@ public final class ModuleManager {
         modules.add(new FpsModule());
         modules.add(new CpsModule());
         modules.add(new CoordsModule());
+        modules.add(new KeystrokesModule());
+        modules.add(new ArmorModule());
+        modules.add(new PotionsModule());
         modules.add(new ClockModule());
         modules.add(new MemoryModule());
         // Para añadir un módulo nuevo: crea la clase en modules/ y regístrala aquí.
