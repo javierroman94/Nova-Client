@@ -71,6 +71,26 @@ jobs:
           name: nova-client-${{ matrix.mc }}
           path: mj26/build/libs/nova-client-*+mc${{ matrix.mc }}.jar
 
+  # Versiones anteriores a 1.14 (hoy 1.8.9) con Legacy Fabric: proyecto aparte en legacy/.
+  buildlegacy:
+    name: Minecraft 1.8.9 (Legacy Fabric)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: legacy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.2.0' }
+      - name: Compilar para 1.8.9
+        run: gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nova-client-1.8.9
+          path: legacy/build/libs/nova-client-*+mc1.8.9.jar
+
   versiones26:
     runs-on: ubuntu-latest
     outputs:
@@ -84,7 +104,7 @@ jobs:
   # un mod_version nuevo en gradle.properties (la etiqueta se crea sola si no existe).
   publicar:
     if: github.event_name == 'push'
-    needs: [build, build26]
+    needs: [build, build26, buildlegacy]
     runs-on: ubuntu-latest
     permissions:
       contents: write
