@@ -71,10 +71,16 @@ jobs:
           name: nova-client-${{ matrix.mc }}
           path: mj26/build/libs/nova-client-*+mc${{ matrix.mc }}.jar
 
-  # Versiones anteriores a 1.14 (hoy 1.8.9) con Legacy Fabric: proyecto aparte en legacy/.
+  # Versiones anteriores a 1.14 (hoy 1.8.9 y 1.12.2) con Legacy Fabric: proyecto aparte en legacy/.
   buildlegacy:
-    name: Minecraft 1.8.9 (Legacy Fabric)
+    name: Minecraft ${{ matrix.mc }} (Legacy Fabric)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: '1.8.9', family: mc189, yarn: '1.8.9+build.604', api: '1.13.5+1.8.9' }
+          - { mc: '1.12.2', family: mc1122, yarn: '1.12.2+build.604', api: '1.13.5+1.12.2' }
     defaults:
       run:
         working-directory: legacy
@@ -84,12 +90,17 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '9.2.0' }
-      - name: Compilar para 1.8.9
-        run: gradle build --no-daemon
+      - name: Compilar para ${{ matrix.mc }}
+        run: >
+          gradle build --no-daemon
+          -Pfamily=${{ matrix.family }}
+          -Pminecraft_version=${{ matrix.mc }}
+          -Pyarn_mappings=${{ matrix.yarn }}
+          -Plegacy_api_version=${{ matrix.api }}
       - uses: actions/upload-artifact@v4
         with:
-          name: nova-client-1.8.9
-          path: legacy/build/libs/nova-client-*+mc1.8.9.jar
+          name: nova-client-${{ matrix.mc }}
+          path: legacy/build/libs/nova-client-*+mc${{ matrix.mc }}.jar
 
   versiones26:
     runs-on: ubuntu-latest
