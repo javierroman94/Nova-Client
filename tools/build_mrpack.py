@@ -50,6 +50,8 @@ def build(jar, tag, out, loader):
     if not m:
         return None
     version, mc = m.groups()
+    if re.match(r"1\.(\d+)", mc) and int(re.match(r"1\.(\d+)", mc).group(1)) < 14:
+        return None  # Legacy Fabric (1.8.9...): el formato .mrpack no lo soporta, solo existe el jar
     data = jar.read_bytes()
     nova = {"path": "mods/" + jar.name,
             "hashes": {"sha1": hashlib.sha1(data).hexdigest(), "sha512": hashlib.sha512(data).hexdigest()},

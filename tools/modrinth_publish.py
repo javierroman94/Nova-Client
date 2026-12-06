@@ -91,6 +91,9 @@ def main():
             print(f"Se salta {jar.name}: el nombre no sigue el formato esperado.")
             continue
         ver, mc = m["ver"], m["mc"]
+        if re.match(r"1\.(\d+)", mc) and int(re.match(r"1\.(\d+)", mc).group(1)) < 14:
+            print(f"Se salta {jar.name}: es de Legacy Fabric y se publica solo en GitHub.")
+            continue
         if known is not None and mc not in known:
             print(f"Se salta {jar.name}: Modrinth no conoce la versión de Minecraft {mc}.")
             continue

@@ -4,6 +4,7 @@
 Minecraft dibuja ese archivo en dos mitades: la de arriba es la parte izquierda del logo y la de abajo, la derecha.
 Uso: python3 tools/make_splash.py <fuente.ttf> <salida.png> [claro]
 
+Con «blanco» genera la versión para 1.8.9 (256x256, texto blanco centrado; el fondo azul noche lo pone el mixin).
 Con «claro» genera la versión para 1.15.2 (256x256, texto oscuro, porque allí el fondo es blanco).
 """
 import sys
@@ -11,14 +12,15 @@ from PIL import Image, ImageDraw, ImageFont
 
 font_path, out = sys.argv[1], sys.argv[2]
 claro = len(sys.argv) > 3 and sys.argv[3] == 'claro'
+blanco = len(sys.argv) > 3 and sys.argv[3] == 'blanco'
 
-if claro:
+if claro or blanco:
     img = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
     dd = ImageDraw.Draw(img)
     f = ImageFont.truetype(font_path, 70)
     b = dd.textbbox((0, 0), 'NOVA', font=f)
-    dd.text(((256 - (b[2] - b[0])) // 2 - b[0], 96 - b[1]), 'NOVA', font=f, fill=(7, 11, 20, 255))
-    dd.rectangle((78, 160, 178, 164), fill=(0, 190, 230, 255))
+    dd.text(((256 - (b[2] - b[0])) // 2 - b[0], 96 - b[1]), 'NOVA', font=f, fill=(255, 255, 255, 255) if blanco else (7, 11, 20, 255))
+    dd.rectangle((78, 160, 178, 164), fill=(0, 220, 255, 255) if blanco else (0, 190, 230, 255))
     img.save(out)
     sys.exit(0)
 W, H = 1024, 256  # lienzo del logo completo; se corta por la mitad

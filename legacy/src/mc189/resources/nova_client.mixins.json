@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.novapx.client.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": ["InGameHudMixin", "MinecraftClientMixin", "SplashLogoMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
