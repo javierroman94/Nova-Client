@@ -30,3 +30,14 @@ sourceSets.main {
     java.srcDirs = ["src/${family}/java", '../src/shared/java']
     resources.srcDirs = ["src/${family}/resources"]
 }
+
+// 1.7.10 exige --userProperties al arrancar (solo para las pruebas con runClient; el launcher ya lo pasa).
+if (family == 'mc1710') {
+    loom {
+        runs {
+            client {
+                programArgs '--userProperties', '{}'
+            }
+        }
+    }
+}

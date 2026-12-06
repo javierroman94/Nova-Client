@@ -71,7 +71,7 @@ jobs:
           name: nova-client-${{ matrix.mc }}
           path: mj26/build/libs/nova-client-*+mc${{ matrix.mc }}.jar
 
-  # Versiones anteriores a 1.14 (hoy 1.8.9 y 1.12.2) con Legacy Fabric: proyecto aparte en legacy/.
+  # Versiones anteriores a 1.14 (hoy 1.7.10, 1.8.9 y 1.12.2) con Legacy Fabric: proyecto aparte en legacy/.
   buildlegacy:
     name: Minecraft ${{ matrix.mc }} (Legacy Fabric)
     runs-on: ubuntu-latest
@@ -81,6 +81,7 @@ jobs:
         include:
           - { mc: '1.8.9', family: mc189, yarn: '1.8.9+build.604', api: '1.13.5+1.8.9' }
           - { mc: '1.12.2', family: mc1122, yarn: '1.12.2+build.604', api: '1.13.5+1.12.2' }
+          - { mc: '1.7.10', family: mc1710, yarn: '1.7.10+build.604', api: '1.13.5+1.7.10' }
     defaults:
       run:
         working-directory: legacy
