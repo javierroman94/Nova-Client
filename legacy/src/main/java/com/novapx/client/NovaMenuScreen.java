@@ -50,7 +50,7 @@ public class NovaMenuScreen extends Screen {
 
     @Override
     protected void keyPressed(char c, int key) {
-        if (key == 1) { client.setScreen(null); return; }
+        if (key == 1 || key == org.lwjgl.input.Keyboard.KEY_RSHIFT) { client.setScreen(null); return; }
         if (!searchFocused) return;
         String q = MenuPainter.query;
         if (key == 14) { if (!q.isEmpty()) MenuPainter.query = q.substring(0, q.length() - 1); relayout(); }
