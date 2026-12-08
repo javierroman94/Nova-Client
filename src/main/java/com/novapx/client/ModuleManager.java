@@ -2,6 +2,7 @@ package com.novapx.client;
 
 import com.novapx.client.modules.ArmorModule;
 import com.novapx.client.modules.AutoSprintModule;
+import com.novapx.client.modules.MarkersModule;
 import com.novapx.client.modules.BiomeModule;
 import com.novapx.client.modules.ClockModule;
 import com.novapx.client.modules.CoordsModule;
@@ -43,6 +44,7 @@ public final class ModuleManager {
         modules.add(new BiomeModule());
         modules.add(new ServerInfoModule());
         modules.add(new ZoomModule());
+        modules.add(new MarkersModule());
         modules.add(new AutoSprintModule());
         // Las animaciones necesitan un mixin que no existe en todas las versiones de Minecraft.
         if (hasMixins()) modules.add(new SmoothAnimModule());

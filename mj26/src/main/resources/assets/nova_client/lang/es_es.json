@@ -19,5 +19,7 @@
   "key.nova_client.toggle.smooth_anim": "Nova: alternar Animaciones suaves",
   "key.nova_client.toggle.biome": "Nova: alternar Bioma",
   "key.nova_client.toggle.server": "Nova: alternar Información del servidor",
-  "key.nova_client.toggle.frametime": "Nova: alternar Tiempos de fotograma"
+  "key.nova_client.toggle.frametime": "Nova: alternar Tiempos de fotograma",
+  "key.nova_client.marker": "Marcar sitio",
+  "key.nova_client.toggle.markers": "Nova: alternar Marcadores"
 }

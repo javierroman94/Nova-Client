@@ -48,6 +48,7 @@ En todas las versiones, la pantalla de inicio de Nova sustituye a la de Minecraf
 | **Reloj** | La hora de tu ordenador (24 o 12 horas). |
 | **Memoria** | Memoria que usa el juego. |
 | **Zoom** | Mantén **C** para acercar la vista (suave, normal o fuerte); al soltar vuelve tu FOV. |
+| **Marcadores** | Pulsa **B** para marcar donde estás (hasta 9). El HUD muestra la distancia, una flecha hacia el marcador y cuánto subir o bajar. Se borran al salir de la partida o cambiar de dimensión. |
 | **Correr siempre** | Corres al avanzar sin mantener la tecla de correr. |
 | **Animaciones suaves** | El jugador respira, gira el torso al caminar y se inclina al correr (1.16.5 a 1.21.1). |
 
