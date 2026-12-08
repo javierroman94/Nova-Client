@@ -14,6 +14,7 @@ public class NovaClient implements ClientModInitializer {
     public static ModuleManager modules;
     public static KeyBinding menuKey;
     public static KeyBinding zoomKey;
+    public static KeyBinding markerKey;
 
     @Override
     public void onInitializeClient() {
@@ -22,6 +23,7 @@ public class NovaClient implements ClientModInitializer {
 
         menuKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.nova_client.menu", GLFW.GLFW_KEY_RIGHT_SHIFT));
         zoomKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.nova_client.zoom", GLFW.GLFW_KEY_C));
+        markerKey = KeyBindingHelper.registerKeyBinding(Compat.key("key.nova_client.marker", GLFW.GLFW_KEY_B));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.wasPressed()) {

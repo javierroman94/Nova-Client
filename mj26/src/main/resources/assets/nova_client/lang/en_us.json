@@ -19,5 +19,7 @@
   "key.nova_client.toggle.smooth_anim": "Nova: toggle Smooth animations",
   "key.nova_client.toggle.biome": "Nova: toggle Biome",
   "key.nova_client.toggle.server": "Nova: toggle Server info",
-  "key.nova_client.toggle.frametime": "Nova: toggle Frame times"
+  "key.nova_client.toggle.frametime": "Nova: toggle Frame times",
+  "key.nova_client.marker": "Marcar sitio",
+  "key.nova_client.toggle.markers": "Nova: alternar Marcadores"
 }

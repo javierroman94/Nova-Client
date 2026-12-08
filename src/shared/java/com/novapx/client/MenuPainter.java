@@ -45,7 +45,7 @@ public final class MenuPainter {
             case "armor": case "potions": case "keystrokes": case "smooth_anim": return "visual";
             case "zoom": return "camera";
             case "fps": case "frametime": case "memory": return "perf";
-            case "autosprint": case "coords": case "cps": case "biome": return "player";
+            case "autosprint": case "coords": case "cps": case "biome": case "markers": return "player";
             case "clock": case "ping": case "server": return "util";
             default: return "other";
         }
@@ -260,6 +260,7 @@ public final class MenuPainter {
             case "smooth_anim": sh = "Anim."; break;
             case "keystrokes": sh = "Teclas"; break;
             case "zoom": sh = "Zoom"; break;
+            case "markers": sh = "Marcas"; break;
             default: sh = full;
         }
         return fit(g, sh, room);

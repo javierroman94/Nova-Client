@@ -173,6 +173,7 @@ public final class NovaUi {
     public static final String[] I_CLOCK = {"001111100", "010000010", "100010001", "100010001", "100011101", "100000001", "100000001", "010000010", "001111100"};
     public static final String[] I_CHIP = {"010101010", "111111111", "010000010", "110111011", "010111010", "110111011", "010000010", "111111111", "010101010"};
     public static final String[] I_SPRINT = {"110001100", "011000110", "001100011", "000110001", "000011000", "000110001", "001100011", "011000110", "110001100"};
+    public static final String[] I_FLAG = {"110000000", "111110000", "111111110", "111111110", "111110000", "100000000", "100000000", "100000000", "100000000"};
     public static final String[] I_RUN = {"000001100", "000001100", "000111000", "001011100", "010011010", "000010000", "000101000", "001000100", "010000010"};
 
     public static void icon(Gfx g, String[] p, int x, int y, int px, int color) {
@@ -206,6 +207,7 @@ public final class NovaUi {
             case "clock": return I_CLOCK;
             case "memory": return I_CHIP;
             case "autosprint": return I_SPRINT;
+            case "markers": return I_FLAG;
             default: return I_CUBE;
         }
     }

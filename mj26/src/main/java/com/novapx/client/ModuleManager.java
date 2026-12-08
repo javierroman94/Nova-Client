@@ -15,6 +15,7 @@ import com.novapx.client.modules.PingModule;
 import com.novapx.client.modules.PotionsModule;
 import com.novapx.client.modules.ServerInfoModule;
 import com.novapx.client.modules.ZoomModule;
+import com.novapx.client.modules.MarkersModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -43,6 +44,7 @@ public final class ModuleManager {
         modules.add(new BiomeModule());
         modules.add(new ServerInfoModule());
         modules.add(new ZoomModule());
+        modules.add(new MarkersModule());
         modules.add(new AutoSprintModule());
         // Para añadir un módulo nuevo: crea la clase en modules/ y regístrala aquí.
     }
